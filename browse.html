@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مستعرض تطبيقات Foksh — ويندوز، آكسيس، أندرويد.">
+  <meta name="theme-color" content="#05070b">
+  <title>𝔉𝔒𝔎𝔖ℌ — مستعرض التطبيقات</title>
+  <link rel="icon" href="assets/foksh-favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="floating-nav-wrap">
+    <header class="floating-nav">
+      <nav class="nav-links" aria-label="الأقسام">
+        <a class="pill-link" href="index.html">الرئيسية</a>
+        <a class="pill-link" href="browse.html?platform=windows" data-nav-platform="windows">ويندوز</a>
+        <a class="pill-link" href="browse.html?platform=access" data-nav-platform="access">آكسيس</a>
+        <a class="pill-link" href="browse.html?platform=android" data-nav-platform="android">أندرويد</a>
+      </nav>
+
+      <form class="nav-search-form" id="navSearchForm" role="search">
+        <label class="sr-only" for="navSearchInput">بحث سريع</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input class="nav-search-input" id="navSearchInput" type="search" placeholder="بحث سريع...">
+      </form>
+
+      <div class="nav-actions">
+        <button class="btn btn-glass btn-icon" type="button" data-theme-toggle>
+          <span data-theme-label>فاتح</span>
+        </button>
+        <a class="btn btn-primary btn-sm" href="https://wa.me/962787818180?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20Foksh." target="_blank" rel="noopener noreferrer">
+          واتساب
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <main class="container browse-main">
+    <div class="browse-head">
+      <div class="section-eyebrow" id="browseEyebrow">مستعرض التطبيقات</div>
+      <h1 id="browseTitle">جميع التطبيقات والإصدارات</h1>
+      <p class="section-sub" id="browseSubtitle">استكشف التطبيقات حسب المنصة أو ابحث مباشرة من الشريط العلوي.</p>
+    </div>
+
+    <div class="controls-bar">
+      <div class="segmented" role="group" aria-label="تصفية حسب المنصة">
+        <button class="seg-btn is-active" type="button" data-filter="all" aria-pressed="true">الكل</button>
+        <button class="seg-btn" type="button" data-filter="windows" aria-pressed="false">ويندوز</button>
+        <button class="seg-btn" type="button" data-filter="access" aria-pressed="false">آكسيس</button>
+        <button class="seg-btn" type="button" data-filter="android" aria-pressed="false">أندرويد</button>
+        <button class="seg-btn" type="button" data-filter="custom" aria-pressed="false">تطوير خاص</button>
+      </div>
+
+      <div class="controls-right">
+        <div class="view-switch" role="group" aria-label="طريقة العرض">
+          <button class="view-btn is-active" type="button" data-view="grid" aria-pressed="true">استعراضي</button>
+          <button class="view-btn" type="button" data-view="ledger" aria-pressed="false">جدول</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="showcase-grid" id="catalogGrid"></div>
+    <div id="catalogLedger" hidden></div>
+    <div class="empty-state" id="emptyState" hidden>لا توجد تطبيقات مطابقة لبحثك حالياً.</div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img class="nav-emblem" src="assets/foksh-emblem.jpg" alt="" width="30" height="30">
+        <span>© <span data-footer-year>2026</span> <span class="brand-fraktur gradient-fox" dir="ltr">𝔉𝔒𝔎𝔖ℌ</span> — جميع الحقوق محفوظة</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-label="معاينة سريعة" hidden>
+    <div class="drawer-panel" id="drawerContent"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/i18n.js" defer></script>
+  <script src="data/apps.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/home.js" defer></script>
+</body>
+</html>
