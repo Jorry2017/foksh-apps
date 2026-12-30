@@ -259,7 +259,7 @@
             ui.el("a", {
               class: "btn btn-glass btn-sm",
               href: "app.html?id=" + encodeURIComponent(app.id),
-              text: "صفحة"
+              text: "التفاصيل"
             })
           ])
         ])

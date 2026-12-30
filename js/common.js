@@ -220,6 +220,46 @@
         }
       });
     }
+
+    initVisitorCounter();
+  }
+
+  /* Track 1 visit per browser session from ANY page; display count where #visitorCounter exists */
+  var VISIT_SESSION_KEY = "foksh_visit_counted_v1";
+
+  function initVisitorCounter() {
+    if (typeof fetch !== "function") return;
+    var alreadyCounted = false;
+    try {
+      alreadyCounted = sessionStorage.getItem(VISIT_SESSION_KEY) === "1";
+    } catch (e) { /* ignore */ }
+
+    var pill = document.getElementById("visitorCounter");
+    var numEl = document.getElementById("visitorCount");
+
+    if (alreadyCounted && (!pill || !numEl)) return;
+
+    var method = alreadyCounted ? "GET" : "POST";
+    fetch("/api/visits", {
+      method: method,
+      headers: { Accept: "application/json" }
+    })
+      .then(function (res) {
+        var ctype = (res.headers.get("content-type") || "").toLowerCase();
+        if (!res.ok || ctype.indexOf("application/json") === -1) return null;
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data.count !== "number") return;
+        if (!alreadyCounted) {
+          try { sessionStorage.setItem(VISIT_SESSION_KEY, "1"); } catch (e) { /* ignore */ }
+        }
+        if (pill && numEl) {
+          numEl.textContent = data.count.toLocaleString("en-US");
+          pill.hidden = false;
+        }
+      })
+      .catch(function () { /* silent fallback on static local preview */ });
   }
 
   document.addEventListener("DOMContentLoaded", initCommon);
