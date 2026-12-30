@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>𝔉𝔒𝔎𝔖ℌ — لوحة التحكم</title>
+  <link rel="icon" href="assets/foksh-favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="admin-body">
+  <div class="atmosphere" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- Loading Gate -->
+  <section class="admin-gate" id="bootScreen">
+    <div class="gate-card">
+      <img class="gate-emblem" src="assets/foksh-emblem.jpg" alt="" width="64" height="64">
+      <div class="gate-wordmark brand-fraktur gradient-fox" dir="ltr">𝔉𝔒𝔎𝔖ℌ</div>
+      <p class="gate-sub" id="bootMessage">جارٍ التحقق من الجلسة...</p>
+    </div>
+  </section>
+
+  <!-- Login Screen -->
+  <section class="admin-gate" id="loginScreen" hidden>
+    <div class="gate-card">
+      <div class="gate-top-actions">
+        <button class="btn btn-glass btn-sm" type="button" data-theme-toggle>
+          <span data-theme-label>فاتح</span>
+        </button>
+      </div>
+      <img class="gate-emblem" src="assets/foksh-emblem.jpg" alt="Foksh" width="68" height="68">
+      <h1 class="gate-title">لوحة إدارة <bdi class="brand-fraktur gradient-fox" dir="ltr">𝔉𝔒𝔎𝔖ℌ</bdi></h1>
+      <p class="gate-sub">أدخل كلمة مرور الإدارة للمتابعة</p>
+
+      <div class="alert-box alert-warn" id="setupNotice" hidden></div>
+      <div class="alert-box alert-error" id="loginError" role="alert" hidden></div>
+
+      <form class="login-form" id="loginForm" autocomplete="off">
+        <label class="field-label" for="adminPassword">كلمة المرور</label>
+        <div class="pw-wrap" dir="ltr">
+          <input
+            class="admin-input"
+            id="adminPassword"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••••••"
+            required
+          >
+          <button class="pw-toggle" id="togglePwBtn" type="button" aria-label="إظهار أو إخفاء كلمة المرور">إظهار</button>
+        </div>
+        <button class="btn btn-primary btn-block" id="loginSubmitBtn" type="submit">تسجيل الدخول</button>
+      </form>
+
+      <a class="gate-back" href="index.html">→ العودة إلى الموقع العام</a>
+    </div>
+  </section>
+
+  <!-- Authenticated Admin Workspace -->
+  <div class="admin-shell" id="adminApp" hidden>
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <img class="nav-emblem" src="assets/foksh-emblem.jpg" alt="" width="36" height="36">
+        <div>
+          <div class="admin-brand-title">لوحة إدارة <bdi class="brand-fraktur gradient-fox" dir="ltr">𝔉𝔒𝔎𝔖ℌ</bdi></div>
+          <div class="admin-status-row">
+            <span class="status-pill" id="syncStatus">جاهز</span>
+            <span class="status-pill status-dirty" id="dirtyBadge" hidden>تعديلات غير منشورة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-top-actions">
+        <a class="btn btn-glass btn-sm" href="browse.html?platform=access" target="_blank" rel="noopener noreferrer">معاينة الموقع</a>
+        <button class="btn btn-glass btn-sm" id="refreshBtn" type="button">تحديث البيانات</button>
+        <button class="btn btn-glass btn-sm" type="button" data-theme-toggle>
+          <span data-theme-label>فاتح</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="saveAllBtn" type="button">حفظ ونشر</button>
+        <button class="btn btn-danger-ghost btn-sm" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </header>
+
+    <div class="alert-box alert-error admin-global-alert" id="globalAlert" role="alert" hidden></div>
+
+    <div class="admin-grid">
+      <!-- Right Sidebar: Apps List & Tabs -->
+      <aside class="admin-sidebar">
+        <div class="sidebar-tabs" role="tablist">
+          <button class="tab-btn is-active" id="tabAppsBtn" type="button" role="tab" aria-selected="true">التطبيقات</button>
+          <button class="tab-btn" id="tabSettingsBtn" type="button" role="tab" aria-selected="false">الإعدادات</button>
+          <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">ملفات الإصدارات</button>
+        </div>
+
+        <div class="sidebar-controls" id="appsSidebarControls">
+          <div class="sidebar-search-row">
+            <input class="admin-input admin-input-sm" id="sidebarSearch" type="search" placeholder="ابحث عن تطبيق...">
+            <button class="btn btn-primary btn-sm" id="newAppBtn" type="button">+ جديد</button>
+          </div>
+          <div class="sidebar-filter-row" role="group" aria-label="تصفية حسب القسم">
+            <button class="mini-chip is-active" type="button" data-side-filter="all">الكل</button>
+            <button class="mini-chip" type="button" data-side-filter="access">آكسيس</button>
+            <button class="mini-chip" type="button" data-side-filter="windows">ويندوز</button>
+            <button class="mini-chip" type="button" data-side-filter="android">أندرويد</button>
+            <button class="mini-chip" type="button" data-side-filter="custom">خاص</button>
+          </div>
+        </div>
+
+        <div class="apps-list" id="appsList"></div>
+      </aside>
+
+      <!-- Left Workspace: Editor / Settings / Releases -->
+      <main class="admin-editor">
+        <!-- App Editor Panel -->
+        <section class="editor-card" id="appEditorPanel" hidden>
+          <div class="editor-head">
+            <div>
+              <h2 id="editorHeading">تعديل تطبيق</h2>
+              <p class="editor-sub">معرّف الرابط: <bdi class="mono" id="editorIdPreview" dir="ltr"></bdi></p>
+            </div>
+            <div class="editor-head-actions">
+              <button class="btn btn-glass btn-sm" id="moveUpBtn" type="button" title="تحريك لأعلى">↑</button>
+              <button class="btn btn-glass btn-sm" id="moveDownBtn" type="button" title="تحريك لأسفل">↓</button>
+              <button class="btn btn-glass btn-sm" id="duplicateAppBtn" type="button">نسخ</button>
+              <button class="btn btn-danger-ghost btn-sm" id="deleteAppBtn" type="button">حذف</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="fId">المعرّف الإنجليزي (ID)</label>
+              <input class="admin-input mono" id="fId" type="text" dir="ltr" placeholder="my-new-app">
+              <span class="field-hint">أحرف إنجليزية صغيرة، أرقام، وشرطة (-) فقط</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fTitle">اسم التطبيق</label>
+              <input class="admin-input" id="fTitle" type="text" placeholder="اسم التطبيق بالعربية">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fPlatform">القسم / المنصة</label>
+              <select class="admin-input" id="fPlatform">
+                <option value="access">آكسيس (Access)</option>
+                <option value="windows">ويندوز (Windows)</option>
+                <option value="android">أندرويد (Android)</option>
+                <option value="custom">تطوير خاص</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fSpan">عرض البطاقة في المستعرض</label>
+              <select class="admin-input" id="fSpan">
+                <option value="span-12">كامل العرض (مميّز)</option>
+                <option value="span-7">عريض (7/12)</option>
+                <option value="span-6">متوسط (نصف الصف)</option>
+                <option value="span-5">مضغوط (5/12)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fStatusType">حالة التوفر</label>
+              <select class="admin-input" id="fStatusType">
+                <option value="ready">متاح (أخضر)</option>
+                <option value="soon">قريباً (كهرماني)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fStatus">نص شارة الحالة</label>
+              <input class="admin-input" id="fStatus" type="text" placeholder="متاح الآن">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fVersion">الإصدار</label>
+              <input class="admin-input mono" id="fVersion" type="text" dir="ltr" placeholder="2026">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fLicense">النوع / الترخيص</label>
+              <input class="admin-input" id="fLicense" type="text" placeholder="تطبيق آكسيس">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="fSummary">وصف مختصر (يظهر في البطاقة وأعلى الصفحة)</label>
+            <textarea class="admin-input admin-textarea" id="fSummary" rows="2"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="fDemoNote">ملاحظة التشغيل (تظهر تحت أزرار التحميل)</label>
+            <textarea class="admin-input admin-textarea" id="fDemoNote" rows="2"></textarea>
+          </div>
+
+          <!-- Cover Upload -->
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>صورة الغلاف (PNG / JPG / WebP)</h3>
+              <span class="field-hint">الحد الأقصى 2.8 MB — يُفضّل مقاس 1280×720</span>
+            </div>
+            <div class="cover-editor">
+              <div class="cover-preview-wrap">
+                <img id="coverPreview" alt="معاينة الغلاف">
+              </div>
+              <div class="cover-controls">
+                <label class="field-label" for="fCover">مسار الصورة الحالي</label>
+                <input class="admin-input mono" id="fCover" type="text" dir="ltr" placeholder="assets/apps/my-app.png">
+                <label class="btn btn-glass btn-sm upload-btn">
+                  <span>رفع صورة جديدة من الجهاز</span>
+                  <input id="fCoverFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                </label>
+                <span class="field-hint" id="coverUploadState"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Download Files (Synced directly to private api/_catalog.js) -->
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>ملفات التحميل (تُخفى مساراتها تلقائياً على الخادم)</h3>
+              <button class="btn btn-glass btn-sm" id="addDownloadBtn" type="button">+ إضافة ملف تحميل</button>
+            </div>
+            <div class="dynamic-list" id="downloadsList"></div>
+          </div>
+
+          <!-- Specs -->
+          <div class="sub-section">
+            <h3>المواصفات ومتطلبات التشغيل</h3>
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="fOs">نظام التشغيل</label>
+                <input class="admin-input" id="fOs" type="text" placeholder="Windows 7 وما فوق">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fRuntime">بيئة التشغيل</label>
+                <input class="admin-input" id="fRuntime" type="text" placeholder="Microsoft Access 2010 وما فوق">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fFileType">نوع الملف</label>
+                <input class="admin-input mono" id="fFileType" type="text" dir="ltr" placeholder=".zip">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fSize">الحجم</label>
+                <input class="admin-input mono" id="fSize" type="text" dir="ltr" placeholder="1.5 MB">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fUpdated">آخر تحديث</label>
+                <input class="admin-input mono" id="fUpdated" type="text" dir="ltr" placeholder="2026">
+              </div>
+            </div>
+          </div>
+
+          <!-- Features -->
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>أبرز المزايا (سطر لكل ميزة)</h3>
+            </div>
+            <textarea class="admin-input admin-textarea" id="fFeatures" rows="4" placeholder="ميزة 1&#10;ميزة 2"></textarea>
+          </div>
+
+          <!-- Walkthrough -->
+          <div class="sub-section">
+            <div class="sub-section-head">
+              <h3>شرح الأقسام (Walkthrough)</h3>
+              <button class="btn btn-glass btn-sm" id="addWalkBtn" type="button">+ إضافة قسم شرح</button>
+            </div>
+            <div class="dynamic-list" id="walkList"></div>
+          </div>
+
+          <!-- WhatsApp -->
+          <div class="sub-section">
+            <label class="field-label" for="fWhatsappMsg">رسالة واتساب الجاهزة لهذا التطبيق</label>
+            <input class="admin-input" id="fWhatsappMsg" type="text">
+          </div>
+        </section>
+
+        <!-- Site Settings Panel -->
+        <section class="editor-card" id="settingsPanel" hidden>
+          <div class="editor-head">
+            <div>
+              <h2>إعدادات الموقع العامة</h2>
+              <p class="editor-sub">تُحفظ داخل data/apps.js وتنعكس على جميع الصفحات عند النشر.</p>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="cfgBrandName">اسم العلامة (لاتيني)</label>
+              <input class="admin-input mono" id="cfgBrandName" type="text" dir="ltr">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfgBrandMark">الاسم المزخرف</label>
+              <input class="admin-input" id="cfgBrandMark" type="text" dir="ltr">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfgWhatsapp">رقم واتساب (أرقام دولية فقط)</label>
+              <input class="admin-input mono" id="cfgWhatsapp" type="text" dir="ltr">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfgWhatsappDisplay">صيغة عرض الرقم</label>
+              <input class="admin-input mono" id="cfgWhatsappDisplay" type="text" dir="ltr">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfgYear">السنة</label>
+              <input class="admin-input mono" id="cfgYear" type="text" dir="ltr">
+            </div>
+          </div>
+        </section>
+
+        <!-- Releases Inspector Panel -->
+        <section class="editor-card" id="releasesPanel" hidden>
+          <div class="editor-head">
+            <div>
+              <h2>ملفات الإصدارات المرفوعة</h2>
+              <p class="editor-sub">استعرض أسماء الملفات وأحجامها وعدد تحميلاتها لاختيارها داخل أي تطبيق.</p>
+            </div>
+            <button class="btn btn-glass btn-sm" id="reloadReleasesBtn" type="button">تحديث القائمة</button>
+          </div>
+          <div id="releasesContainer"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Publish Modal -->
+  <div class="lightbox" id="saveModal" role="dialog" aria-modal="true" aria-label="تأكيد النشر" hidden>
+    <div class="modal-card">
+      <h3>تأكيد الحفظ والنشر</h3>
+      <p class="editor-sub">سيتم حفظ جميع التعديلات في التزام واحد ذري (Atomic Commit)، وسيُعاد نشر الموقع تلقائياً خلال ثوانٍ.</p>
+      <div class="field-group">
+        <label class="field-label" for="commitMessageInput">وصف التعديل (اختياري)</label>
+        <input class="admin-input" id="commitMessageInput" type="text" placeholder="تحديث قائمة التطبيقات من لوحة التحكم">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="confirmSaveBtn" type="button">تأكيد ونشر الآن</button>
+        <button class="btn btn-glass" id="cancelSaveBtn" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

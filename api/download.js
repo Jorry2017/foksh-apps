@@ -1,6 +1,6 @@
 // Streaming download proxy: masks real release URLs from browser HTML, JS, and Network tab.
-// Supports public releases and optional private repos when GITHUB_TOKEN is configured in Vercel.
-import { CATALOG, authHeaders, publicDownloadUrl, releaseApiUrl } from "./_catalog.js";
+// Supports public releases, multi-tag releases, and optional private repos via GITHUB_TOKEN.
+import { CATALOG, RELEASE_TAG, authHeaders, publicDownloadUrl, releaseApiUrl } from "./_catalog.js";
 
 function sanitizeFilename(name) {
   return String(name || "download").replace(/[\r\n"\\]/g, "").trim() || "download";
@@ -15,12 +15,13 @@ function resolveEntry(request) {
   const idx = Number.parseInt(rawIndex, 10);
   const list = CATALOG[id];
   if (!Array.isArray(list) || idx < 0 || idx >= list.length) return null;
-  return list[idx];
+  const entry = list[idx];
+  return { ...entry, tag: entry.tag || RELEASE_TAG };
 }
 
 async function fetchUpstream(entry, method) {
   if (process.env.GITHUB_TOKEN) {
-    const metaRes = await fetch(releaseApiUrl(), {
+    const metaRes = await fetch(releaseApiUrl(entry.tag), {
       headers: authHeaders({ Accept: "application/vnd.github+json" })
     });
     if (!metaRes.ok) {
@@ -37,7 +38,7 @@ async function fetchUpstream(entry, method) {
       redirect: "follow"
     });
   }
-  return fetch(publicDownloadUrl(entry.asset), {
+  return fetch(publicDownloadUrl(entry.asset, entry.tag), {
     method,
     headers: { "User-Agent": "foksh-apps-server" },
     redirect: "follow"
@@ -65,7 +66,7 @@ export async function GET(request) {
   try {
     const upstream = await fetchUpstream(entry, "GET");
     if (!upstream || !upstream.ok || !upstream.body) {
-      console.error("Download upstream error", { asset: entry.asset, status: upstream?.status });
+      console.error("Download upstream error", { asset: entry.asset, tag: entry.tag, status: upstream?.status });
       return new Response("File temporarily unavailable", { status: 502 });
     }
     return new Response(upstream.body, {
@@ -73,7 +74,7 @@ export async function GET(request) {
       headers: buildResponseHeaders(upstream, entry)
     });
   } catch (err) {
-    console.error("Download proxy failed", { asset: entry.asset, error: String(err) });
+    console.error("Download proxy failed", { asset: entry.asset, tag: entry.tag, error: String(err) });
     return new Response("Download failed", { status: 502 });
   }
 }
@@ -93,7 +94,7 @@ export async function HEAD(request) {
       headers: buildResponseHeaders(upstream, entry)
     });
   } catch (err) {
-    console.error("Download HEAD failed", { asset: entry.asset, error: String(err) });
+    console.error("Download HEAD failed", { asset: entry.asset, tag: entry.tag, error: String(err) });
     return new Response(null, { status: 502 });
   }
 }
