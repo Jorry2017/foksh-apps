@@ -1,0 +1,8 @@
+{
+  "name": "foksh-apps",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
