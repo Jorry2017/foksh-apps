@@ -241,7 +241,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "V.3 (2026)",
     "license": "تطبيق آكسيس",
-    "title": "منشئ القوائم المختصرة (Menu Builder V.3)",
+    "title": "منشئ القوائم المختصرة",
     "summary": "أداة لبناء قوائم النقر بالزر الأيمن داخل آكسيس مع 40 أمراً جاهزاً، قوائم فرعية، وتصدير VBA.",
     "cover": "assets/apps/menu-builder.png",
     "downloads": [
