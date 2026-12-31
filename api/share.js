@@ -36,7 +36,7 @@ export async function GET(request) {
   const safeId = /^[a-z0-9][a-z0-9-]{0,48}$/.test(rawId) ? rawId : "";
   const ua = request.headers.get("user-agent") || "";
   const isBot = BOT_RE.test(ua);
-  const isShareRoute = url.pathname.startsWith("/share/");
+  const isShareRoute = url.pathname.startsWith("/share/") || url.searchParams.get("from") === "share";
 
   const targetUrl = safeId
     ? `${origin}/app.html?id=${encodeURIComponent(safeId)}`

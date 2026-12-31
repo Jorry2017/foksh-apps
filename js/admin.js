@@ -212,6 +212,7 @@
     var n = state.requestsList.filter(function (r) { return r.status === "new"; }).length;
     badge.textContent = String(n);
     badge.hidden = n <= 0;
+    syncSectionMenu();
   }
 
   function updateAppsCountBadge() {
@@ -219,6 +220,7 @@
     if (!badge) return;
     badge.textContent = String(state.apps.length);
     badge.hidden = state.apps.length <= 0;
+    syncSectionMenu();
   }
 
   function requestAction(action, id) {
@@ -485,6 +487,7 @@
     var n = state.commentsPending.length;
     badge.textContent = String(n);
     badge.hidden = n <= 0;
+    syncSectionMenu();
   }
 
   function moderateComment(action, commentId) {
@@ -661,6 +664,56 @@
     renderReleasesPanel("");
   }
 
+  var TAB_LABELS = {
+    apps: "التطبيقات",
+    requests: "الطلبات",
+    comments: "التعليقات",
+    security: "الأمان",
+    settings: "الإعدادات",
+    releases: "الإصدارات"
+  };
+
+  function setSectionMenuOpen(open) {
+    var menu = byId("sectionMenu");
+    var trigger = byId("sectionMenuBtn");
+    if (!menu || !trigger) return;
+    menu.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(Boolean(open)));
+  }
+
+  function syncSectionMenu() {
+    var label = byId("sectionMenuLabel");
+    var badge = byId("sectionMenuBadge");
+    var alertBadge = byId("sectionMenuAlert");
+    if (!label || !badge || !alertBadge) return;
+
+    var tab = state.activeTab || "apps";
+    label.textContent = TAB_LABELS[tab] || "التطبيقات";
+
+    var newReqs = state.requestsList.filter(function (r) { return r.status === "new"; }).length;
+    var pendingCm = state.commentsPending.length;
+    var curCount = 0;
+    var muted = true;
+    if (tab === "apps") {
+      curCount = state.apps.length;
+      muted = true;
+    } else if (tab === "requests") {
+      curCount = newReqs;
+      muted = false;
+    } else if (tab === "comments") {
+      curCount = pendingCm;
+      muted = false;
+    }
+
+    badge.textContent = String(curCount);
+    badge.hidden = curCount <= 0;
+    badge.classList.toggle("tab-badge-muted", muted);
+
+    var otherAlerts = (tab === "requests" ? 0 : newReqs) + (tab === "comments" ? 0 : pendingCm);
+    alertBadge.textContent = String(otherAlerts);
+    alertBadge.hidden = otherAlerts <= 0;
+  }
+
   function switchTab(tab) {
     state.activeTab = tab;
     var isApps = tab === "apps";
@@ -691,6 +744,9 @@
     byId("securityPanel").hidden = !isSec;
     byId("settingsPanel").hidden = !isSettings;
     byId("releasesPanel").hidden = !isRel;
+
+    syncSectionMenu();
+    setSectionMenuOpen(false);
   }
 
   function renderAppsList() {
@@ -1365,6 +1421,17 @@
       if (ev.target === byId("saveModal")) byId("saveModal").hidden = true;
     });
 
+    byId("sectionMenuBtn").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setSectionMenuOpen(byId("sectionMenu").hidden);
+    });
+    document.addEventListener("click", function (ev) {
+      var wrap = byId("sectionMenuWrap");
+      if (wrap && !wrap.contains(ev.target)) {
+        setSectionMenuOpen(false);
+      }
+    });
+
     byId("tabAppsBtn").addEventListener("click", function () { switchTab("apps"); });
     byId("tabRequestsBtn").addEventListener("click", function () { switchTab("requests"); loadRequests(); });
     byId("tabCommentsBtn").addEventListener("click", function () { switchTab("comments"); loadComments(); });
@@ -1395,8 +1462,9 @@
     });
 
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && !byId("saveModal").hidden) {
-        byId("saveModal").hidden = true;
+      if (ev.key === "Escape") {
+        setSectionMenuOpen(false);
+        if (!byId("saveModal").hidden) byId("saveModal").hidden = true;
       }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s" && !byId("adminApp").hidden) {
         ev.preventDefault();

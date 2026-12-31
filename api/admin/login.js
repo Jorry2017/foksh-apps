@@ -3,6 +3,7 @@
 import {
   authDelay,
   clearLoginFailures,
+  clearSessionCookie,
   createSessionCookie,
   getSession,
   isAuthConfigured,
@@ -14,7 +15,15 @@ import {
 } from "../_auth.js";
 import { logLoginAttempt } from "../_security.js";
 
+function isLogoutRoute(request) {
+  const url = new URL(request.url);
+  return url.searchParams.get("action") === "logout" || url.pathname === "/api/admin/logout";
+}
+
 export async function GET(request) {
+  if (isLogoutRoute(request)) {
+    return jsonResponse({ error: "الطريقة غير مدعومة." }, 405);
+  }
   if (!isAuthConfigured()) {
     return jsonResponse({ authenticated: false }, 200);
   }
@@ -30,6 +39,19 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  if (isLogoutRoute(request)) {
+    if (!verifySameOrigin(request)) {
+      return jsonResponse({ error: "طلب مرفوض." }, 403);
+    }
+    const session = getSession(request);
+    if (session) {
+      const csrf = request.headers.get("x-csrf-token") || "";
+      if (csrf && csrf !== session.csrf) {
+        return jsonResponse({ error: "رمز الحماية غير صالح." }, 403);
+      }
+    }
+    return jsonResponse({ authenticated: false }, 200, { "Set-Cookie": clearSessionCookie(request) });
+  }
   if (!verifySameOrigin(request)) {
     return jsonResponse({ error: "طلب مرفوض (مصدر غير موثوق)." }, 403);
   }

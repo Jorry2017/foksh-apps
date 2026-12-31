@@ -112,7 +112,7 @@
       text: "نسخ الرابط"
     });
     shareBtn.addEventListener("click", function () {
-      var shareUrl = window.location.origin + "/app.html?id=" + encodeURIComponent(app.id);
+      var shareUrl = window.location.origin + "/share/" + encodeURIComponent(app.id);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(function () {
           ui.showToast("تم نسخ رابط التطبيق");

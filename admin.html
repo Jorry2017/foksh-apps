@@ -85,31 +85,46 @@
     <div class="alert-box alert-error admin-global-alert" id="globalAlert" role="alert" hidden></div>
 
     <div class="admin-grid">
-      <!-- Right Sidebar: Apps List & Tabs -->
+      <!-- Right Sidebar: Apps List & Collapsible Section Menu -->
       <aside class="admin-sidebar">
-        <nav class="sidebar-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
-          <button class="tab-btn is-active" id="tabAppsBtn" type="button" role="tab" aria-selected="true">
-            <span>التطبيقات</span>
-            <span class="tab-badge tab-badge-muted" id="appsCountBadge" hidden>0</span>
+        <div class="section-menu-wrap" id="sectionMenuWrap">
+          <button class="section-menu-trigger" id="sectionMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sectionMenu">
+            <span class="section-menu-current">
+              <span id="sectionMenuLabel">التطبيقات</span>
+              <span class="tab-badge tab-badge-muted" id="sectionMenuBadge" hidden>0</span>
+            </span>
+            <span class="section-menu-end">
+              <span class="tab-badge" id="sectionMenuAlert" hidden title="عناصر بانتظار المراجعة">0</span>
+              <svg class="section-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
           </button>
-          <button class="tab-btn" id="tabRequestsBtn" type="button" role="tab" aria-selected="false">
-            <span>الطلبات</span>
-            <span class="tab-badge" id="newRequestsBadge" hidden>0</span>
-          </button>
-          <button class="tab-btn" id="tabCommentsBtn" type="button" role="tab" aria-selected="false">
-            <span>التعليقات</span>
-            <span class="tab-badge" id="pendingCommentsBadge" hidden>0</span>
-          </button>
-          <button class="tab-btn" id="tabSecurityBtn" type="button" role="tab" aria-selected="false">
-            <span>الأمان</span>
-          </button>
-          <button class="tab-btn" id="tabSettingsBtn" type="button" role="tab" aria-selected="false">
-            <span>الإعدادات</span>
-          </button>
-          <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">
-            <span>الإصدارات</span>
-          </button>
-        </nav>
+
+          <nav class="sidebar-tabs" id="sectionMenu" role="menu" aria-label="أقسام لوحة التحكم" hidden>
+            <button class="tab-btn is-active" id="tabAppsBtn" type="button" role="menuitem" aria-selected="true">
+              <span>التطبيقات</span>
+              <span class="tab-badge tab-badge-muted" id="appsCountBadge" hidden>0</span>
+            </button>
+            <button class="tab-btn" id="tabRequestsBtn" type="button" role="menuitem" aria-selected="false">
+              <span>الطلبات</span>
+              <span class="tab-badge" id="newRequestsBadge" hidden>0</span>
+            </button>
+            <button class="tab-btn" id="tabCommentsBtn" type="button" role="menuitem" aria-selected="false">
+              <span>التعليقات</span>
+              <span class="tab-badge" id="pendingCommentsBadge" hidden>0</span>
+            </button>
+            <button class="tab-btn" id="tabSecurityBtn" type="button" role="menuitem" aria-selected="false">
+              <span>الأمان</span>
+            </button>
+            <button class="tab-btn" id="tabSettingsBtn" type="button" role="menuitem" aria-selected="false">
+              <span>الإعدادات</span>
+            </button>
+            <button class="tab-btn" id="tabReleasesBtn" type="button" role="menuitem" aria-selected="false">
+              <span>الإصدارات</span>
+            </button>
+          </nav>
+        </div>
 
         <div class="sidebar-controls" id="appsSidebarControls">
           <div class="sidebar-search-row">
