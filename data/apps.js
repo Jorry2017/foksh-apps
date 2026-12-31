@@ -753,7 +753,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "V 2.5 (2025)",
     "license": "ملف .accdb",
-    "title": "فاحص اللغة والترميز العربي (LanguageCheck)",
+    "title": "فاحص اللغة والترميز العربي",
     "summary": "أداة مساعدة تتحقق من دعم ويندوز للغة العربية كترميز أساسي وتُسهّل ضبط إعدادات المنطقة ولوحة المفاتيح.",
     "cover": "assets/apps/language-check.png",
     "downloads": [
