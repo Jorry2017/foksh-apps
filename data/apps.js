@@ -122,7 +122,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "popup-msg",
-    "span": "span-5",
+    "span": "span-12",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
@@ -172,7 +172,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "access-setup-builder",
-    "span": "span-7",
+    "span": "span-12",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
