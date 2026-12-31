@@ -172,7 +172,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "access-setup-builder",
-    "span": "span-7",
+    "span": "span-5",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
