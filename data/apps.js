@@ -491,7 +491,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "تطبيق آكسيس",
-    "title": "معالج حزم التثبيت (Access Setup Builder)",
+    "title": "معالج ومُنشئ حزم التثبيت",
     "summary": "معالج ذكي لإنشاء حزم تثبيت احترافية لتطبيقات آكسيس مع ضبط المسارات والاختصارات وإعدادات الموثوقية.",
     "cover": "assets/apps/access-setup-builder.png",
     "downloads": [
