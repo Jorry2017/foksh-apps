@@ -152,26 +152,21 @@
     apiFetch("/api/admin/login", { method: "GET" })
       .then(function (res) {
         if (!res.ok) {
-          byId("setupNotice").textContent = "واجهة الإدارة تعمل على السيرفر الحي (Vercel) فقط — تعذّر الاتصال بـ /api/admin/login محلياً.";
+          byId("setupNotice").textContent = "تعذّر الاتصال بخادم الإدارة حالياً.";
           byId("setupNotice").hidden = false;
           showScreen("login");
           return;
-        }
-        if (res.data.configured === false) {
-          byId("setupNotice").textContent = "لوحة التحكم غير مهيأة بعد: أضف ADMIN_PASSWORD_HASH و ADMIN_SESSION_SECRET في إعدادات Vercel.";
-          byId("setupNotice").hidden = false;
-        } else {
-          byId("setupNotice").hidden = true;
         }
         if (res.data.authenticated) {
           state.csrf = res.data.csrf || "";
           enterDashboard();
         } else {
+          byId("setupNotice").hidden = true;
           showScreen("login");
         }
       })
       .catch(function () {
-        byId("setupNotice").textContent = "تعذّر الوصول إلى خادم التحقق. تأكد من الاتصال بالإنترنت أو افتح اللوحة من رابط Vercel.";
+        byId("setupNotice").textContent = "تعذّر الوصول إلى خادم التحقق حالياً.";
         byId("setupNotice").hidden = false;
         showScreen("login");
       });

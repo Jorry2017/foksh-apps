@@ -8,10 +8,7 @@ export async function GET(request) {
   if (!session) return jsonResponse({ error: "يجب تسجيل الدخول أولاً." }, 401);
 
   if (!isGithubWriteConfigured()) {
-    return jsonResponse(
-      { error: "أضف متغيّر GITHUB_TOKEN في إعدادات Vercel لتفعيل القراءة والحفظ المباشر." },
-      503
-    );
+    return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً." }, 503);
   }
 
   try {
@@ -32,6 +29,6 @@ export async function GET(request) {
     });
   } catch (err) {
     console.error("Admin state fetch failed", { error: String(err) });
-    return jsonResponse({ error: "تعذّر قراءة بيانات المستودع. تحقق من صلاحية GITHUB_TOKEN." }, 502);
+    return jsonResponse({ error: "تعذّر قراءة البيانات حالياً." }, 502);
   }
 }

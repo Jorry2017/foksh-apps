@@ -6,7 +6,7 @@ export async function GET(request) {
   const session = getSession(request);
   if (!session) return jsonResponse({ error: "يجب تسجيل الدخول أولاً." }, 401);
   if (!isGithubWriteConfigured()) {
-    return jsonResponse({ error: "متغيّر GITHUB_TOKEN غير مهيّأ في Vercel." }, 503);
+    return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً." }, 503);
   }
 
   try {

@@ -6,7 +6,6 @@ import {
   createSessionCookie,
   getSession,
   isAuthConfigured,
-  isGithubWriteConfigured,
   isRateLimited,
   jsonResponse,
   recordLoginFailure,
@@ -16,16 +15,14 @@ import {
 
 export async function GET(request) {
   if (!isAuthConfigured()) {
-    return jsonResponse({ authenticated: false, configured: false, githubReady: false }, 200);
+    return jsonResponse({ authenticated: false }, 200);
   }
   const session = getSession(request);
   if (!session) {
-    return jsonResponse({ authenticated: false, configured: true, githubReady: isGithubWriteConfigured() }, 200);
+    return jsonResponse({ authenticated: false }, 200);
   }
   return jsonResponse({
     authenticated: true,
-    configured: true,
-    githubReady: isGithubWriteConfigured(),
     csrf: session.csrf,
     exp: session.exp
   }, 200);
@@ -36,10 +33,7 @@ export async function POST(request) {
     return jsonResponse({ error: "طلب مرفوض (مصدر غير موثوق)." }, 403);
   }
   if (!isAuthConfigured()) {
-    return jsonResponse(
-      { error: "لوحة التحكم غير مهيأة بعد. أضف ADMIN_PASSWORD_HASH و ADMIN_SESSION_SECRET في Vercel." },
-      503
-    );
+    return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً." }, 503);
   }
   const ctype = (request.headers.get("content-type") || "").toLowerCase();
   if (!ctype.includes("application/json")) {
@@ -70,8 +64,7 @@ export async function POST(request) {
     {
       authenticated: true,
       csrf,
-      exp,
-      githubReady: isGithubWriteConfigured()
+      exp
     },
     200,
     { "Set-Cookie": cookie }

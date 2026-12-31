@@ -15,7 +15,7 @@ export async function POST(request) {
   if (error) return error;
 
   if (!isGithubWriteConfigured()) {
-    return jsonResponse({ error: "متغيّر GITHUB_TOKEN غير مهيّأ في Vercel." }, 503);
+    return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً." }, 503);
   }
 
   const ctype = (request.headers.get("content-type") || "").toLowerCase();
@@ -78,6 +78,6 @@ export async function POST(request) {
     const msg = err && err.message ? err.message : "فشل الحفظ والنشر.";
     console.error("Admin save failed", { error: msg });
     const status = msg.startsWith("GitHub API") ? 502 : 400;
-    return jsonResponse({ error: status === 502 ? "تعذّر النشر إلى المستودع. تحقق من صلاحية GITHUB_TOKEN (Read & Write)." : msg }, status);
+    return jsonResponse({ error: status === 502 ? "تعذّر النشر حالياً. حاول مرة أخرى لاحقاً." : msg }, status);
   }
 }
