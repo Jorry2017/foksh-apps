@@ -196,10 +196,18 @@ function clientRateKey(request) {
   return `foksh_admin_rl:${crypto.createHmac("sha256", secret).update(ip).digest("hex").slice(0, 24)}`;
 }
 
+function upstashUrl() {
+  return (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "").trim().replace(/\/$/, "");
+}
+
+function upstashToken() {
+  return (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "").trim();
+}
+
 async function upstashCmd(parts) {
-  const base = process.env.UPSTASH_REDIS_REST_URL.replace(/\/$/, "");
+  const base = upstashUrl();
   const res = await fetch(`${base}/${parts.map((p) => encodeURIComponent(String(p))).join("/")}`, {
-    headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}` }
+    headers: { Authorization: `Bearer ${upstashToken()}` }
   });
   if (!res.ok) throw new Error(`Upstash ${res.status}`);
   return res.json();
@@ -207,7 +215,7 @@ async function upstashCmd(parts) {
 
 export async function isRateLimited(request) {
   const key = clientRateKey(request);
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (upstashUrl() && upstashToken()) {
     try {
       const data = await upstashCmd(["get", key]);
       return Number(data.result || 0) >= LOGIN_MAX_FAILS;
@@ -226,7 +234,7 @@ export async function isRateLimited(request) {
 
 export async function recordLoginFailure(request) {
   const key = clientRateKey(request);
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (upstashUrl() && upstashToken()) {
     try {
       const incr = await upstashCmd(["incr", key]);
       if (Number(incr.result) === 1) {
@@ -249,7 +257,7 @@ export async function recordLoginFailure(request) {
 export async function clearLoginFailures(request) {
   const key = clientRateKey(request);
   memFailures.delete(key);
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (upstashUrl() && upstashToken()) {
     try {
       await upstashCmd(["del", key]);
     } catch {

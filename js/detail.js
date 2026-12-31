@@ -167,6 +167,219 @@
         }))
       ]));
     }
+
+    var feedbackMount = ui.el("div", { id: "feedbackMount", hidden: "hidden" });
+    root.appendChild(feedbackMount);
+    mountFeedback(app, feedbackMount);
+  }
+
+  function thumbSvg(filled, down) {
+    var path = "M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3m7-2V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z";
+    var svg = ui.svgIcon(path);
+    svg.setAttribute("fill", filled ? "currentColor" : "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", filled ? "1.4" : "2");
+    if (down) {
+      var p = svg.querySelector("path");
+      if (p) p.setAttribute("transform", "rotate(180 12 12)");
+    }
+    return svg;
+  }
+
+  function formatCommentDate(iso) {
+    if (!iso) return "";
+    try {
+      var d = new Date(iso);
+      return d.toISOString().slice(0, 10);
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function mountFeedback(app, mount) {
+    if (typeof fetch !== "function") return;
+    var state = { likes: 0, dislikes: 0, myVote: null, comments: [], busyVote: false };
+
+    fetch("/api/feedback?id=" + encodeURIComponent(app.id), {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" }
+    })
+      .then(function (res) {
+        var ctype = (res.headers.get("content-type") || "").toLowerCase();
+        if (!res.ok || ctype.indexOf("application/json") === -1) return null;
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || data.unavailable) return;
+        state.likes = Number(data.likes || 0);
+        state.dislikes = Number(data.dislikes || 0);
+        state.myVote = data.myVote === "like" || data.myVote === "dislike" ? data.myVote : null;
+        state.comments = Array.isArray(data.comments) ? data.comments : [];
+        renderFeedback(app, mount, state);
+        mount.hidden = false;
+      })
+      .catch(function () { /* stay hidden silently if backend unavailable */ });
+  }
+
+  function renderCommentsList(listNode, comments) {
+    while (listNode.firstChild) listNode.removeChild(listNode.firstChild);
+    if (!comments.length) {
+      listNode.appendChild(ui.el("p", { class: "comments-empty", text: "لا توجد تعليقات منشورة بعد. كن أول من يشارك رأيه أو استفساره." }));
+      return;
+    }
+    comments.forEach(function (c) {
+      listNode.appendChild(ui.el("article", { class: "comment-card" }, [
+        ui.el("div", { class: "comment-card-head" }, [
+          ui.el("span", { class: "comment-author", bidi: c.name || "زائر" }),
+          ui.el("span", { class: "comment-date", dir: "ltr", text: formatCommentDate(c.createdAt) })
+        ]),
+        ui.el("p", { class: "comment-body", bidi: c.text || "" })
+      ]));
+    });
+  }
+
+  function renderFeedback(app, mount, state) {
+    while (mount.firstChild) mount.removeChild(mount.firstChild);
+
+    var likeBtn = ui.el("button", { class: "vote-btn is-like", type: "button", "aria-pressed": "false" });
+    var dislikeBtn = ui.el("button", { class: "vote-btn is-dislike", type: "button", "aria-pressed": "false" });
+
+    function updateVotesUi() {
+      while (likeBtn.firstChild) likeBtn.removeChild(likeBtn.firstChild);
+      while (dislikeBtn.firstChild) dislikeBtn.removeChild(dislikeBtn.firstChild);
+
+      var liked = state.myVote === "like";
+      var disliked = state.myVote === "dislike";
+
+      likeBtn.classList.toggle("is-active", liked);
+      likeBtn.setAttribute("aria-pressed", String(liked));
+      likeBtn.disabled = state.busyVote;
+      likeBtn.appendChild(thumbSvg(liked, false));
+      likeBtn.appendChild(document.createTextNode("أعجبني"));
+      likeBtn.appendChild(ui.el("bdi", { class: "vote-count", dir: "ltr", text: state.likes.toLocaleString("en-US") }));
+
+      dislikeBtn.classList.toggle("is-active", disliked);
+      dislikeBtn.setAttribute("aria-pressed", String(disliked));
+      dislikeBtn.disabled = state.busyVote;
+      dislikeBtn.appendChild(thumbSvg(disliked, true));
+      dislikeBtn.appendChild(document.createTextNode("لم يعجبني"));
+      dislikeBtn.appendChild(ui.el("bdi", { class: "vote-count", dir: "ltr", text: state.dislikes.toLocaleString("en-US") }));
+    }
+
+    function sendVote(voteType) {
+      if (state.busyVote) return;
+      state.busyVote = true;
+      updateVotesUi();
+      fetch("/api/feedback", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ action: "vote", id: app.id, vote: voteType })
+      })
+        .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+        .then(function (r) {
+          state.busyVote = false;
+          if (r.ok && r.d) {
+            state.likes = Number(r.d.likes || 0);
+            state.dislikes = Number(r.d.dislikes || 0);
+            state.myVote = r.d.myVote === "like" || r.d.myVote === "dislike" ? r.d.myVote : null;
+          } else {
+            ui.showToast((r.d && r.d.error) || "تعذّر حفظ التقييم.");
+          }
+          updateVotesUi();
+        })
+        .catch(function () {
+          state.busyVote = false;
+          updateVotesUi();
+          ui.showToast("تعذّر الاتصال بالخادم.");
+        });
+    }
+
+    likeBtn.addEventListener("click", function () { sendVote("like"); });
+    dislikeBtn.addEventListener("click", function () { sendVote("dislike"); });
+    updateVotesUi();
+
+    var statusNode = ui.el("div", { class: "comment-status", role: "status", hidden: "hidden" });
+    var nameInput = ui.el("input", { class: "comment-input", type: "text", maxlength: "40", placeholder: "الاسم (اختياري)" });
+    var hpInput = ui.el("input", { class: "comment-hp", type: "text", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", name: "website" });
+    var textInput = ui.el("textarea", { class: "comment-input comment-textarea", maxlength: "600", placeholder: "اكتب تعليقك أو استفسارك حول التطبيق...", required: "required" });
+    var charNote = ui.el("span", { class: "comment-meta-note", text: "يُعرض التعليق بعد المراجعة والموافقة · 0 / 600" });
+    var submitBtn = ui.el("button", { class: "btn btn-primary btn-sm", type: "submit", text: "إرسال التعليق" });
+
+    textInput.addEventListener("input", function () {
+      charNote.textContent = "يُعرض التعليق بعد المراجعة والموافقة · " + textInput.value.length + " / 600";
+    });
+
+    var form = ui.el("form", { class: "comment-form" }, [
+      nameInput,
+      hpInput,
+      textInput,
+      statusNode,
+      ui.el("div", { class: "comment-form-foot" }, [charNote, submitBtn])
+    ]);
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var txt = (textInput.value || "").trim();
+      if (txt.length < 3) {
+        statusNode.className = "comment-status comment-status-err";
+        statusNode.textContent = "يرجى كتابة تعليق لا يقل عن 3 أحرف.";
+        statusNode.hidden = false;
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جارٍ الإرسال...";
+      statusNode.hidden = true;
+
+      fetch("/api/feedback", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          action: "comment",
+          id: app.id,
+          name: nameInput.value.trim(),
+          text: txt,
+          website: hpInput.value
+        })
+      })
+        .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+        .then(function (r) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "إرسال التعليق";
+          if (!r.ok) {
+            statusNode.className = "comment-status comment-status-err";
+            statusNode.textContent = (r.d && r.d.error) || "تعذّر إرسال التعليق.";
+            statusNode.hidden = false;
+            return;
+          }
+          textInput.value = "";
+          charNote.textContent = "يُعرض التعليق بعد المراجعة والموافقة · 0 / 600";
+          statusNode.className = "comment-status comment-status-ok";
+          statusNode.textContent = (r.d && r.d.message) || "تم استلام تعليقك وسيظهر بعد المراجعة.";
+          statusNode.hidden = false;
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "إرسال التعليق";
+          statusNode.className = "comment-status comment-status-err";
+          statusNode.textContent = "تعذّر الاتصال بالخادم.";
+          statusNode.hidden = false;
+        });
+    });
+
+    var listNode = ui.el("div", { class: "comments-list" });
+    renderCommentsList(listNode, state.comments);
+
+    var section = ui.el("section", { class: "glass-panel feedback-section" }, [
+      ui.el("div", { class: "feedback-head" }, [
+        ui.el("h2", { text: "التقييم والتعليقات" }),
+        ui.el("div", { class: "vote-bar" }, [likeBtn, dislikeBtn])
+      ]),
+      form,
+      listNode
+    ]);
+    mount.appendChild(section);
   }
 
   function renderMissing() {

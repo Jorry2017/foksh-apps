@@ -23,6 +23,8 @@
     apps: [],
     catalog: {},
     releases: [],
+    commentsPending: [],
+    commentsApproved: [],
     pendingUploads: {}, // appId -> { appId, dataUrl, fileName, size }
     selectedIndex: 0,
     activeTab: "apps",
@@ -177,6 +179,105 @@
     showGlobalError("");
     loadState();
     loadReleases();
+    loadComments();
+  }
+
+  function loadComments() {
+    return apiFetch("/api/admin/comments", { method: "GET" }).then(function (res) {
+      if (!res.ok) {
+        state.commentsPending = [];
+        state.commentsApproved = [];
+        renderCommentsPanel((res.data && res.data.error) || "تعذّر تحميل التعليقات حالياً.");
+        return;
+      }
+      if (res.data && res.data.unavailable) {
+        state.commentsPending = [];
+        state.commentsApproved = [];
+        updateCommentsBadge();
+        renderCommentsPanel("نظام التعليقات غير مفعّل بعد على الخادم.");
+        return;
+      }
+      state.commentsPending = Array.isArray(res.data.pending) ? res.data.pending : [];
+      state.commentsApproved = Array.isArray(res.data.approved) ? res.data.approved : [];
+      updateCommentsBadge();
+      renderCommentsPanel("");
+    });
+  }
+
+  function updateCommentsBadge() {
+    var badge = byId("pendingCommentsBadge");
+    if (!badge) return;
+    var n = state.commentsPending.length;
+    badge.textContent = String(n);
+    badge.hidden = n <= 0;
+  }
+
+  function moderateComment(action, commentId) {
+    apiFetch("/api/admin/comments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: action, commentId: commentId })
+    }).then(function (res) {
+      if (!res.ok) {
+        showToast((res.data && res.data.error) || "تعذّر تنفيذ الإجراء.");
+        return;
+      }
+      showToast(action === "approve" ? "تمت الموافقة ونشر التعليق." : "تم حذف التعليق.");
+      loadComments();
+    }).catch(function () {
+      showToast("تعذّر الاتصال بالخادم.");
+    });
+  }
+
+  function appTitleById(id) {
+    var match = state.apps.find(function (a) { return a.id === id; });
+    return match ? match.title : id;
+  }
+
+  function renderCommentsPanel(errText) {
+    var box = byId("commentsContainer");
+    if (!box) return;
+    clearNode(box);
+    if (errText) {
+      box.appendChild(el("div", { class: "alert-box alert-warn", text: errText }));
+      return;
+    }
+
+    function buildGroup(titleText, list, showApprove) {
+      var group = el("div", { class: "release-block" }, [
+        el("h3", { class: "mod-group-title", text: titleText + " (" + list.length + ")" })
+      ]);
+      if (!list.length) {
+        group.appendChild(el("p", { class: "editor-sub", text: "لا توجد تعليقات في هذه القائمة." }));
+        return group;
+      }
+      list.forEach(function (c) {
+        var actions = [];
+        if (showApprove) {
+          var appBtn = el("button", { class: "btn btn-primary btn-sm", type: "button", text: "موافقة ونشر" });
+          appBtn.addEventListener("click", function () { moderateComment("approve", c.id); });
+          actions.push(appBtn);
+        }
+        var delBtn = el("button", { class: "btn btn-danger-ghost btn-sm", type: "button", text: "حذف" });
+        delBtn.addEventListener("click", function () {
+          if (window.confirm("هل تريد حذف هذا التعليق؟")) moderateComment("delete", c.id);
+        });
+        actions.push(delBtn);
+
+        group.appendChild(el("div", { class: "mod-comment-card" }, [
+          el("div", { class: "mod-comment-head" }, [
+            el("span", { text: (c.name || "زائر") + " · " + appTitleById(c.appId) }),
+            el("span", { class: "field-hint mono", dir: "ltr", text: String(c.createdAt || "").slice(0, 10) })
+          ]),
+          el("p", { class: "mod-comment-text", text: c.text || "" }),
+          el("div", { class: "mod-comment-actions" }, actions)
+        ]));
+      });
+      return group;
+    }
+
+    box.appendChild(buildGroup("بانتظار الموافقة", state.commentsPending, true));
+    box.appendChild(buildGroup("التعليقات المنشورة", state.commentsApproved, false));
   }
 
   function loadState() {
@@ -262,11 +363,14 @@
   function switchTab(tab) {
     state.activeTab = tab;
     var isApps = tab === "apps";
+    var isComments = tab === "comments";
     var isSettings = tab === "settings";
     var isRel = tab === "releases";
 
     byId("tabAppsBtn").classList.toggle("is-active", isApps);
     byId("tabAppsBtn").setAttribute("aria-selected", String(isApps));
+    byId("tabCommentsBtn").classList.toggle("is-active", isComments);
+    byId("tabCommentsBtn").setAttribute("aria-selected", String(isComments));
     byId("tabSettingsBtn").classList.toggle("is-active", isSettings);
     byId("tabSettingsBtn").setAttribute("aria-selected", String(isSettings));
     byId("tabReleasesBtn").classList.toggle("is-active", isRel);
@@ -274,6 +378,7 @@
 
     byId("appsSidebarControls").hidden = !isApps;
     byId("appEditorPanel").hidden = !isApps || !getSelectedApp();
+    byId("commentsPanel").hidden = !isComments;
     byId("settingsPanel").hidden = !isSettings;
     byId("releasesPanel").hidden = !isRel;
   }
@@ -932,6 +1037,7 @@
     });
 
     byId("reloadReleasesBtn").addEventListener("click", loadReleases);
+    byId("reloadCommentsBtn").addEventListener("click", loadComments);
     byId("saveAllBtn").addEventListener("click", openSaveModal);
     byId("cancelSaveBtn").addEventListener("click", function () { byId("saveModal").hidden = true; });
     byId("confirmSaveBtn").addEventListener("click", executeSave);
@@ -940,6 +1046,7 @@
     });
 
     byId("tabAppsBtn").addEventListener("click", function () { switchTab("apps"); });
+    byId("tabCommentsBtn").addEventListener("click", function () { switchTab("comments"); loadComments(); });
     byId("tabSettingsBtn").addEventListener("click", function () { switchTab("settings"); });
     byId("tabReleasesBtn").addEventListener("click", function () { switchTab("releases"); });
 

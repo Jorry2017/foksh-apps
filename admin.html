@@ -92,8 +92,11 @@
       <aside class="admin-sidebar">
         <div class="sidebar-tabs" role="tablist">
           <button class="tab-btn is-active" id="tabAppsBtn" type="button" role="tab" aria-selected="true">التطبيقات</button>
+          <button class="tab-btn" id="tabCommentsBtn" type="button" role="tab" aria-selected="false">
+            التعليقات <span class="tab-badge" id="pendingCommentsBadge" hidden>0</span>
+          </button>
           <button class="tab-btn" id="tabSettingsBtn" type="button" role="tab" aria-selected="false">الإعدادات</button>
-          <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">ملفات الإصدارات</button>
+          <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">الإصدارات</button>
         </div>
 
         <div class="sidebar-controls" id="appsSidebarControls">
@@ -276,6 +279,18 @@
             <label class="field-label" for="fWhatsappMsg">رسالة واتساب الجاهزة لهذا التطبيق</label>
             <input class="admin-input" id="fWhatsappMsg" type="text">
           </div>
+        </section>
+
+        <!-- Comments Moderation Panel -->
+        <section class="editor-card" id="commentsPanel" hidden>
+          <div class="editor-head">
+            <div>
+              <h2>مراجعة التعليقات</h2>
+              <p class="editor-sub">وافق على التعليقات لإظهارها للزوار أو احذف غير المرغوب فيه.</p>
+            </div>
+            <button class="btn btn-glass btn-sm" id="reloadCommentsBtn" type="button">تحديث التعليقات</button>
+          </div>
+          <div id="commentsContainer"></div>
         </section>
 
         <!-- Site Settings Panel -->

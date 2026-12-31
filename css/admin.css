@@ -231,12 +231,24 @@
 
 .sidebar-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
   padding: 4px;
   border-radius: var(--radius-pill);
   background: rgba(5, 7, 11, 0.32);
   border: 1px solid var(--rim);
+}
+
+.tab-badge {
+  display: inline-block;
+  margin-inline-start: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--fox);
+  color: var(--fox-ink);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.45;
 }
 
 [data-theme="light"] .sidebar-tabs {
@@ -573,6 +585,49 @@
 
 .release-assets-table tr:last-child td {
   border-bottom: 0;
+}
+
+.mod-group-title {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  color: var(--fox-bright);
+}
+
+.mod-comment-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--rim);
+  background: rgba(255, 255, 255, 0.03);
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+[data-theme="light"] .mod-comment-card {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.mod-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.mod-comment-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mod-comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* Modal */

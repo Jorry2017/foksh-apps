@@ -1,0 +1,116 @@
+// Protected admin comments moderation endpoint (pending -> approve / delete).
+import { getSession, jsonResponse, requireAuthAndCsrf } from "../_auth.js";
+import { isRedisConfigured, redisCmd, redisPipeline } from "../_redis.js";
+
+const COMMENT_ID_RE = /^[a-f0-9]{16}$/;
+const MAX_ADMIN_LIST = 150;
+
+async function fetchCommentsByIds(ids) {
+  if (!Array.isArray(ids) || !ids.length) return [];
+  const raw = await redisPipeline(ids.map((id) => ["GET", `foksh:cm:obj:${id}`]));
+  return raw
+    .map((s) => {
+      if (!s) return null;
+      try { return JSON.parse(s); } catch { return null; }
+    })
+    .filter(Boolean);
+}
+
+export async function GET(request) {
+  const session = getSession(request);
+  if (!session) return jsonResponse({ error: "يجب تسجيل الدخول أولاً." }, 401);
+  if (!isRedisConfigured()) {
+    return jsonResponse({ unavailable: true, pending: [], approved: [] }, 200);
+  }
+
+  try {
+    const [pendingIds, approvedIds] = await redisPipeline([
+      ["LRANGE", "foksh:cm:pending", "0", String(MAX_ADMIN_LIST - 1)],
+      ["LRANGE", "foksh:cm:all:approved", "0", String(MAX_ADMIN_LIST - 1)]
+    ]);
+
+    const [pending, approved] = await Promise.all([
+      fetchCommentsByIds(pendingIds),
+      fetchCommentsByIds(approvedIds)
+    ]);
+
+    return jsonResponse({
+      pending,
+      approved,
+      counts: { pending: pending.length, approved: approved.length }
+    });
+  } catch (err) {
+    console.error("Admin comments GET failed", { error: String(err) });
+    return jsonResponse({ error: "تعذّر تحميل التعليقات حالياً." }, 502);
+  }
+}
+
+export async function POST(request) {
+  const { error } = requireAuthAndCsrf(request);
+  if (error) return error;
+  if (!isRedisConfigured()) {
+    return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً." }, 503);
+  }
+
+  const ctype = (request.headers.get("content-type") || "").toLowerCase();
+  if (!ctype.includes("application/json")) {
+    return jsonResponse({ error: "صيغة الطلب غير مدعومة." }, 415);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: "بيانات غير صالحة." }, 400);
+  }
+
+  const action = String(body?.action || "");
+  const commentId = String(body?.commentId || "").trim();
+  if (!COMMENT_ID_RE.test(commentId)) {
+    return jsonResponse({ error: "معرّف التعليق غير صالح." }, 400);
+  }
+
+  try {
+    const raw = await redisCmd(["GET", `foksh:cm:obj:${commentId}`]);
+    if (!raw) {
+      // Clean stale references if object disappeared
+      await redisPipeline([
+        ["LREM", "foksh:cm:pending", "0", commentId],
+        ["LREM", "foksh:cm:all:approved", "0", commentId]
+      ]);
+      return jsonResponse({ error: "التعليق غير موجود أو تم حذفه مسبقاً." }, 404);
+    }
+
+    const obj = JSON.parse(raw);
+
+    if (action === "approve") {
+      obj.status = "approved";
+      obj.approvedAt = new Date().toISOString();
+      await redisPipeline([
+        ["SET", `foksh:cm:obj:${commentId}`, JSON.stringify(obj)],
+        ["LREM", "foksh:cm:pending", "0", commentId],
+        ["LREM", `foksh:cm:app:${obj.appId}:approved`, "0", commentId],
+        ["LPUSH", `foksh:cm:app:${obj.appId}:approved`, commentId],
+        ["LREM", "foksh:cm:all:approved", "0", commentId],
+        ["LPUSH", "foksh:cm:all:approved", commentId],
+        ["LTRIM", "foksh:cm:all:approved", "0", "299"]
+      ]);
+      return jsonResponse({ ok: true, comment: obj });
+    }
+
+    if (action === "delete") {
+      await redisPipeline([
+        ["DEL", `foksh:cm:obj:${commentId}`],
+        ["LREM", "foksh:cm:pending", "0", commentId],
+        ["LREM", `foksh:cm:app:${obj.appId}:approved`, "0", commentId],
+        ["LREM", "foksh:cm:all:approved", "0", commentId]
+      ]);
+      return jsonResponse({ ok: true, deleted: commentId });
+    }
+
+    return jsonResponse({ error: "إجراء غير صالح." }, 400);
+  } catch (err) {
+    console.error("Admin comments POST failed", { action, error: String(err) });
+    return jsonResponse({ error: "تعذّر تنفيذ الإجراء حالياً." }, 502);
+  }
+}

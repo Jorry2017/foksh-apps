@@ -22,9 +22,17 @@ function isSameOrigin(request) {
   }
 }
 
+function redisUrl() {
+  return (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "").trim().replace(/\/$/, "");
+}
+
+function redisToken() {
+  return (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "").trim();
+}
+
 async function upstashCall(path) {
-  const base = process.env.UPSTASH_REDIS_REST_URL.replace(/\/$/, "");
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const base = redisUrl();
+  const token = redisToken();
   const res = await fetch(`${base}/${path}`, {
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -34,7 +42,7 @@ async function upstashCall(path) {
 }
 
 async function readCount() {
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (redisUrl() && redisToken()) {
     return upstashCall(`get/${encodeURIComponent(KEY)}`);
   }
   const res = await fetch(
@@ -48,7 +56,7 @@ async function readCount() {
 }
 
 async function incrementCount() {
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (redisUrl() && redisToken()) {
     return upstashCall(`incr/${encodeURIComponent(KEY)}`);
   }
   const res = await fetch(
