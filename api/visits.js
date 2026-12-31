@@ -1,10 +1,12 @@
 // Same-origin visitor counter endpoint (no third-party URLs exposed to browser).
 // Counts once per browser session from ANY page via POST; reads via GET.
-// Automatically uses Upstash Redis if UPSTASH_REDIS_REST_URL & TOKEN are set,
-// otherwise falls back to Abacus (free, zero-config persistent integer store).
+// Automatically uses Upstash Redis (via api/_redis.js) when configured and
+// atomically seeds once from Abacus (SET NX, fallback 64) so zero visits are lost.
+import { isRedisConfigured, redisCmd } from "./_redis.js";
 
 const NAMESPACE = process.env.VISITS_NAMESPACE || "foksh-vercel-app-962";
 const KEY = process.env.VISITS_KEY || "total-visits";
+const FALLBACK_SEED = 64;
 const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|preview|curl|wget|python-urllib|headless/i;
 
 function isBot(request) {
@@ -22,29 +24,7 @@ function isSameOrigin(request) {
   }
 }
 
-function redisUrl() {
-  return (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "").trim().replace(/\/$/, "");
-}
-
-function redisToken() {
-  return (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "").trim();
-}
-
-async function upstashCall(path) {
-  const base = redisUrl();
-  const token = redisToken();
-  const res = await fetch(`${base}/${path}`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  if (!res.ok) throw new Error(`Upstash failed: ${res.status}`);
-  const data = await res.json();
-  return Number(data.result || 0);
-}
-
-async function readCount() {
-  if (redisUrl() && redisToken()) {
-    return upstashCall(`get/${encodeURIComponent(KEY)}`);
-  }
+async function readAbacusCount() {
   const res = await fetch(
     `https://abacus.jasoncameron.dev/get/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`,
     { headers: { "User-Agent": "foksh-apps-server" } }
@@ -55,9 +35,36 @@ async function readCount() {
   return Number(data.value || 0);
 }
 
+async function ensureRedisSeeded() {
+  const existing = await redisCmd(["GET", KEY]);
+  if (existing !== null && existing !== undefined) {
+    return Number(existing);
+  }
+  let seed = FALLBACK_SEED;
+  try {
+    const abacus = await readAbacusCount();
+    if (Number.isFinite(abacus) && abacus > seed) {
+      seed = abacus;
+    }
+  } catch {
+    // Keep FALLBACK_SEED when Abacus is unreachable.
+  }
+  await redisCmd(["SET", KEY, String(seed), "NX"]);
+  const finalVal = await redisCmd(["GET", KEY]);
+  return Number(finalVal || seed);
+}
+
+async function readCount() {
+  if (isRedisConfigured()) {
+    return ensureRedisSeeded();
+  }
+  return readAbacusCount();
+}
+
 async function incrementCount() {
-  if (redisUrl() && redisToken()) {
-    return upstashCall(`incr/${encodeURIComponent(KEY)}`);
+  if (isRedisConfigured()) {
+    await ensureRedisSeeded();
+    return Number(await redisCmd(["INCR", KEY]));
   }
   const res = await fetch(
     `https://abacus.jasoncameron.dev/hit/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`,
