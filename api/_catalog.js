@@ -14,17 +14,31 @@ export const CATALOG = {
       "tag": "Access"
     }
   ],
-  "periodic-table": [
-    {
-      "asset": "Periodic.Table.-.2026.zip",
-      "filename": "Periodic Table - 2026.zip",
-      "tag": "Access"
-    }
-  ],
   "foksh-tts": [
     {
       "asset": "FokshTTS.-.2026.zip",
       "filename": "FokshTTS - 2026.zip",
+      "tag": "Access"
+    }
+  ],
+  "popup-msg": [
+    {
+      "asset": "PopUp.MSG.-.2026.accdb",
+      "filename": "PopUp MSG - 2026.accdb",
+      "tag": "Access"
+    }
+  ],
+  "access-setup-builder": [
+    {
+      "asset": "Access.Setup.Builder.-.2026.zip",
+      "filename": "Access Setup Builder - 2026.zip",
+      "tag": "Access"
+    }
+  ],
+  "periodic-table": [
+    {
+      "asset": "Periodic.Table.-.2026.zip",
+      "filename": "Periodic Table - 2026.zip",
       "tag": "Access"
     }
   ],
@@ -54,13 +68,6 @@ export const CATALOG = {
       "tag": "Access"
     }
   ],
-  "popup-msg": [
-    {
-      "asset": "PopUp.MSG.-.2026.accdb",
-      "filename": "PopUp MSG - 2026.accdb",
-      "tag": "Access"
-    }
-  ],
   "tbl-protector": [
     {
       "asset": "Tbl.Protector.-.2026.accdb",
@@ -72,13 +79,6 @@ export const CATALOG = {
     {
       "asset": "Cross.Arch.Packager.1.5.exe",
       "filename": "Cross Arch Packager 1.5.exe",
-      "tag": "Access"
-    }
-  ],
-  "access-setup-builder": [
-    {
-      "asset": "Access.Setup.Builder.-.2026.zip",
-      "filename": "Access Setup Builder - 2026.zip",
       "tag": "Access"
     }
   ],

@@ -71,6 +71,156 @@ window.FOKSH_APPS = [
     "whatsappMessage": "السلام عليكم، أستفسر عن تطبيق مشكال (Mishkal) من موقع Foksh."
   },
   {
+    "id": "foksh-tts",
+    "span": "span-5",
+    "platform": "access",
+    "status": "متاح الآن",
+    "statusType": "ready",
+    "version": "2026",
+    "license": "تطبيق آكسيس",
+    "title": "القارئ العربي الذكي",
+    "summary": "منظومة نطق عربي ذكية داخل آكسيس مع أصوات طبيعية، تشكيل النص، تفريغ صوتي، وحفظ بصيغة MP3.",
+    "cover": "assets/apps/foksh-tts.png",
+    "downloads": [
+      {
+        "label": "تحميل مباشر (.zip)",
+        "url": "/api/download?id=foksh-tts&f=0"
+      }
+    ],
+    "demoNote": "يعمل على ويندوز 7 وما فوق، وإصدارات آكسيس 2010 وما فوق.",
+    "specs": {
+      "os": "Windows 7 وما فوق",
+      "runtime": "Microsoft Access 2010 وما فوق",
+      "fileType": ".zip",
+      "size": "16.14 MB",
+      "updated": "2026"
+    },
+    "features": [
+      "قراءة النصوص العربية بأصوات Edge Neural الطبيعية (32 صوتاً)",
+      "دعم تشكيل النص واستيراد الملفات والتحكم بحجم الخط",
+      "ميزة التفريغ الصوتي وتصدير الصوت مباشرة بصيغة MP3",
+      "واجهة ثنائية اللغة عربية وإنجليزية مع تبديل الثيمات"
+    ],
+    "walkthrough": [
+      {
+        "num": "01",
+        "title": "استوديو قراءة وتصدير متكامل",
+        "desc": "كتابة أو استيراد النص واختيار الصوت والمسار مع مؤشر موجات صوتية مباشر.",
+        "points": [
+          "تشغيل وإيقاف فوري",
+          "توليد وحفظ ملف MP3 في الخلفية"
+        ]
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/apps/foksh-tts.png",
+        "caption": "واجهة القارئ العربي الذكي FokshTTS"
+      }
+    ],
+    "whatsappMessage": "السلام عليكم، أستفسر عن تطبيق القارئ العربي الذكي FokshTTS من موقع Foksh."
+  },
+  {
+    "id": "popup-msg",
+    "span": "span-5",
+    "platform": "access",
+    "status": "متاح الآن",
+    "statusType": "ready",
+    "version": "2026",
+    "license": "ملف .accdb",
+    "title": "نظام الإشعارات العائمة",
+    "summary": "نموذج بناء واستدعاء إشعارات عائمة أنيقة (Toast) داخل آكسيس بدون سحب التركيز مع توليد كود VBA.",
+    "cover": "assets/apps/popup-msg.png",
+    "downloads": [
+      {
+        "label": "تحميل مباشر (.accdb)",
+        "url": "/api/download?id=popup-msg&f=0"
+      }
+    ],
+    "demoNote": "يعمل على ويندوز 7 وما فوق، وإصدارات آكسيس 2010 وما فوق.",
+    "specs": {
+      "os": "Windows 7 وما فوق",
+      "runtime": "Microsoft Access 2010 وما فوق",
+      "fileType": ".accdb",
+      "size": "1.02 MB",
+      "updated": "2026"
+    },
+    "features": [
+      "5 أنماط جاهزة: معلومات، نجاح، تحذير، خطأ، ومخصص",
+      "معاينة حية وتكديس عدة إشعارات دون سحب التركيز",
+      "تخصيص الموضع والثيم والصوت والمحاذاة العربية",
+      "توليد ونسخ كود استدعاء VBA تلقائياً"
+    ],
+    "walkthrough": [
+      {
+        "num": "01",
+        "title": "مصمم إشعارات ومعاينة فورية",
+        "desc": "عدّل العنوان والرسالة والمدة واختبر الإشعار مباشرة قبل نسخ الكود.",
+        "points": [
+          "إيقاف العداد عند تمرير الماوس",
+          "إطلاق متتالي لاختبار التكديس"
+        ]
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/apps/popup-msg.png",
+        "caption": "واجهة نظام الإشعارات العائمة PopUp MSG"
+      }
+    ],
+    "whatsappMessage": "السلام عليكم، أستفسر عن نظام الإشعارات العائمة PopUp MSG من موقع Foksh."
+  },
+  {
+    "id": "access-setup-builder",
+    "span": "span-7",
+    "platform": "access",
+    "status": "متاح الآن",
+    "statusType": "ready",
+    "version": "2026",
+    "license": "تطبيق آكسيس",
+    "title": "معالج ومُنشئ حزم التثبيت",
+    "summary": "معالج ذكي لإنشاء حزم تثبيت احترافية لتطبيقات آكسيس مع ضبط المسارات والاختصارات وإعدادات الموثوقية.",
+    "cover": "assets/apps/access-setup-builder.png",
+    "downloads": [
+      {
+        "label": "تحميل مباشر (.zip)",
+        "url": "/api/download?id=access-setup-builder&f=0"
+      }
+    ],
+    "demoNote": "يعمل على ويندوز 7 وما فوق، وإصدارات آكسيس 2010 وما فوق.",
+    "specs": {
+      "os": "Windows 7 وما فوق",
+      "runtime": "Microsoft Access 2010 وما فوق",
+      "fileType": ".zip",
+      "size": "7.65 MB",
+      "updated": "2026"
+    },
+    "features": [
+      "واجهة معالج متدرجة من 6 أقسام واضحة",
+      "تحديد قواعد البيانات والملفات المرفقة والمسارات",
+      "تهيئة المواقع الموثوقة ومشغّل آكسيس والاختصارات",
+      "تنسيقات مخصصة وبناء ملف حزمة التثبيت النهائي"
+    ],
+    "walkthrough": [
+      {
+        "num": "01",
+        "title": "بناء حزمة تثبيت دون خطوات معقدة",
+        "desc": "يجمع بيانات التطبيق وقواعده واختصاراته ضمن حزمة منظمة واحدة.",
+        "points": [
+          "دعم .accdb و .accde و .mdb و .mde",
+          "إعدادات موثوقية مدمجة"
+        ]
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/apps/access-setup-builder.png",
+        "caption": "واجهة Access Setup Builder"
+      }
+    ],
+    "whatsappMessage": "السلام عليكم، أستفسر عن معالج Access Setup Builder من موقع Foksh."
+  },
+  {
     "id": "periodic-table",
     "span": "span-7",
     "platform": "access",
@@ -128,56 +278,6 @@ window.FOKSH_APPS = [
       }
     ],
     "whatsappMessage": "السلام عليكم، أستفسر عن تطبيق الجدول الدوري التفاعلي من موقع Foksh."
-  },
-  {
-    "id": "foksh-tts",
-    "span": "span-5",
-    "platform": "access",
-    "status": "متاح الآن",
-    "statusType": "ready",
-    "version": "2026",
-    "license": "تطبيق آكسيس",
-    "title": "القارئ العربي الذكي",
-    "summary": "منظومة نطق عربي ذكية داخل آكسيس مع أصوات طبيعية، تشكيل النص، تفريغ صوتي، وحفظ بصيغة MP3.",
-    "cover": "assets/apps/foksh-tts.png",
-    "downloads": [
-      {
-        "label": "تحميل مباشر (.zip)",
-        "url": "/api/download?id=foksh-tts&f=0"
-      }
-    ],
-    "demoNote": "يعمل على ويندوز 7 وما فوق، وإصدارات آكسيس 2010 وما فوق.",
-    "specs": {
-      "os": "Windows 7 وما فوق",
-      "runtime": "Microsoft Access 2010 وما فوق",
-      "fileType": ".zip",
-      "size": "16.14 MB",
-      "updated": "2026"
-    },
-    "features": [
-      "قراءة النصوص العربية بأصوات Edge Neural الطبيعية (32 صوتاً)",
-      "دعم تشكيل النص واستيراد الملفات والتحكم بحجم الخط",
-      "ميزة التفريغ الصوتي وتصدير الصوت مباشرة بصيغة MP3",
-      "واجهة ثنائية اللغة عربية وإنجليزية مع تبديل الثيمات"
-    ],
-    "walkthrough": [
-      {
-        "num": "01",
-        "title": "استوديو قراءة وتصدير متكامل",
-        "desc": "كتابة أو استيراد النص واختيار الصوت والمسار مع مؤشر موجات صوتية مباشر.",
-        "points": [
-          "تشغيل وإيقاف فوري",
-          "توليد وحفظ ملف MP3 في الخلفية"
-        ]
-      }
-    ],
-    "gallery": [
-      {
-        "src": "assets/apps/foksh-tts.png",
-        "caption": "واجهة القارئ العربي الذكي FokshTTS"
-      }
-    ],
-    "whatsappMessage": "السلام عليكم، أستفسر عن تطبيق القارئ العربي الذكي FokshTTS من موقع Foksh."
   },
   {
     "id": "ribbon-builder",
@@ -334,56 +434,6 @@ window.FOKSH_APPS = [
     "whatsappMessage": "السلام عليكم، أستفسر عن أداة Trust Center Manager من موقع Foksh."
   },
   {
-    "id": "popup-msg",
-    "span": "span-5",
-    "platform": "access",
-    "status": "متاح الآن",
-    "statusType": "ready",
-    "version": "2026",
-    "license": "ملف .accdb",
-    "title": "نظام الإشعارات العائمة",
-    "summary": "نموذج بناء واستدعاء إشعارات عائمة أنيقة (Toast) داخل آكسيس بدون سحب التركيز مع توليد كود VBA.",
-    "cover": "assets/apps/popup-msg.png",
-    "downloads": [
-      {
-        "label": "تحميل مباشر (.accdb)",
-        "url": "/api/download?id=popup-msg&f=0"
-      }
-    ],
-    "demoNote": "يعمل على ويندوز 7 وما فوق، وإصدارات آكسيس 2010 وما فوق.",
-    "specs": {
-      "os": "Windows 7 وما فوق",
-      "runtime": "Microsoft Access 2010 وما فوق",
-      "fileType": ".accdb",
-      "size": "1.02 MB",
-      "updated": "2026"
-    },
-    "features": [
-      "5 أنماط جاهزة: معلومات، نجاح، تحذير، خطأ، ومخصص",
-      "معاينة حية وتكديس عدة إشعارات دون سحب التركيز",
-      "تخصيص الموضع والثيم والصوت والمحاذاة العربية",
-      "توليد ونسخ كود استدعاء VBA تلقائياً"
-    ],
-    "walkthrough": [
-      {
-        "num": "01",
-        "title": "مصمم إشعارات ومعاينة فورية",
-        "desc": "عدّل العنوان والرسالة والمدة واختبر الإشعار مباشرة قبل نسخ الكود.",
-        "points": [
-          "إيقاف العداد عند تمرير الماوس",
-          "إطلاق متتالي لاختبار التكديس"
-        ]
-      }
-    ],
-    "gallery": [
-      {
-        "src": "assets/apps/popup-msg.png",
-        "caption": "واجهة نظام الإشعارات العائمة PopUp MSG"
-      }
-    ],
-    "whatsappMessage": "السلام عليكم، أستفسر عن نظام الإشعارات العائمة PopUp MSG من موقع Foksh."
-  },
-  {
     "id": "tbl-protector",
     "span": "span-6",
     "platform": "access",
@@ -482,56 +532,6 @@ window.FOKSH_APPS = [
       }
     ],
     "whatsappMessage": "السلام عليكم، أستفسر عن أداة Cross Arch Packager 1.5 من موقع Foksh."
-  },
-  {
-    "id": "access-setup-builder",
-    "span": "span-7",
-    "platform": "access",
-    "status": "متاح الآن",
-    "statusType": "ready",
-    "version": "2026",
-    "license": "تطبيق آكسيس",
-    "title": "معالج ومُنشئ حزم التثبيت",
-    "summary": "معالج ذكي لإنشاء حزم تثبيت احترافية لتطبيقات آكسيس مع ضبط المسارات والاختصارات وإعدادات الموثوقية.",
-    "cover": "assets/apps/access-setup-builder.png",
-    "downloads": [
-      {
-        "label": "تحميل مباشر (.zip)",
-        "url": "/api/download?id=access-setup-builder&f=0"
-      }
-    ],
-    "demoNote": "يعمل على ويندوز 7 وما فوق، وإصدارات آكسيس 2010 وما فوق.",
-    "specs": {
-      "os": "Windows 7 وما فوق",
-      "runtime": "Microsoft Access 2010 وما فوق",
-      "fileType": ".zip",
-      "size": "7.65 MB",
-      "updated": "2026"
-    },
-    "features": [
-      "واجهة معالج متدرجة من 6 أقسام واضحة",
-      "تحديد قواعد البيانات والملفات المرفقة والمسارات",
-      "تهيئة المواقع الموثوقة ومشغّل آكسيس والاختصارات",
-      "تنسيقات مخصصة وبناء ملف حزمة التثبيت النهائي"
-    ],
-    "walkthrough": [
-      {
-        "num": "01",
-        "title": "بناء حزمة تثبيت دون خطوات معقدة",
-        "desc": "يجمع بيانات التطبيق وقواعده واختصاراته ضمن حزمة منظمة واحدة.",
-        "points": [
-          "دعم .accdb و .accde و .mdb و .mde",
-          "إعدادات موثوقية مدمجة"
-        ]
-      }
-    ],
-    "gallery": [
-      {
-        "src": "assets/apps/access-setup-builder.png",
-        "caption": "واجهة Access Setup Builder"
-      }
-    ],
-    "whatsappMessage": "السلام عليكم، أستفسر عن معالج Access Setup Builder من موقع Foksh."
   },
   {
     "id": "foksh-sms",
