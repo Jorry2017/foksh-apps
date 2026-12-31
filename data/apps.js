@@ -341,7 +341,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "ملف .accdb",
-    "title": "نظام الإشعارات العائمة (PopUp MSG)",
+    "title": "نظام الإشعارات العائمة",
     "summary": "نموذج بناء واستدعاء إشعارات عائمة أنيقة (Toast) داخل آكسيس بدون سحب التركيز مع توليد كود VBA.",
     "cover": "assets/apps/popup-msg.png",
     "downloads": [
