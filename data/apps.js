@@ -854,7 +854,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "لعبة آكسيس",
-    "title": "لعبة الدومينو (Domino Network)",
+    "title": "لعبة الدومينو الشهيرة والتفاعلية",
     "summary": "لعبة دومينو احترافية مطوّرة بالكامل داخل آكسيس بتصميم جلد دافئ، عدّاد نقاط، ولعب ضد الكمبيوتر أو الشبكة.",
     "cover": "assets/apps/domino-network.png",
     "downloads": [
