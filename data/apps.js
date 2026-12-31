@@ -599,7 +599,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2025",
     "license": "تطبيق آكسيس",
-    "title": "محوّل الملفات الذكي (Smart Converter)",
+    "title": "محوّل الملفات الذكي",
     "summary": "أداة متكاملة داخل آكسيس لتحويل ودمج وتقسيم وحماية ملفات PDF والمستندات والصور.",
     "cover": "assets/apps/converter.png",
     "downloads": [
