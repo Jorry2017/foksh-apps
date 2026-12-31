@@ -137,7 +137,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "تطبيق آكسيس",
-    "title": "القارئ العربي الذكي (FokshTTS)",
+    "title": "القارئ العربي الذكي",
     "summary": "منظومة نطق عربي ذكية داخل آكسيس مع أصوات طبيعية، تشكيل النص، تفريغ صوتي، وحفظ بصيغة MP3.",
     "cover": "assets/apps/foksh-tts.png",
     "downloads": [
