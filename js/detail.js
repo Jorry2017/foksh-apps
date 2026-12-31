@@ -106,6 +106,25 @@
       text: "تواصل واتساب"
     }));
 
+    var shareBtn = ui.el("button", {
+      class: "btn btn-glass",
+      type: "button",
+      text: "نسخ الرابط"
+    });
+    shareBtn.addEventListener("click", function () {
+      var shareUrl = window.location.origin + "/app.html?id=" + encodeURIComponent(app.id);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(function () {
+          ui.showToast("تم نسخ رابط التطبيق");
+        }).catch(function () {
+          ui.copyText(shareUrl);
+        });
+      } else {
+        ui.copyText(shareUrl);
+      }
+    });
+    actionNodes.push(shareBtn);
+
     root.appendChild(ui.el("section", { class: "detail-hero" }, [
       ui.el("div", {}, [
         ui.el("div", { class: "badges-row" }, badges),
@@ -303,11 +322,15 @@
     var nameInput = ui.el("input", { class: "comment-input", type: "text", maxlength: "40", placeholder: "الاسم (اختياري)" });
     var hpInput = ui.el("input", { class: "comment-hp", type: "text", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", name: "website" });
     var textInput = ui.el("textarea", { class: "comment-input comment-textarea", maxlength: "600", placeholder: "اكتب تعليقك أو استفسارك حول التطبيق...", required: "required" });
-    var charNote = ui.el("span", { class: "comment-meta-note", text: "يُعرض التعليق بعد المراجعة والموافقة · 0 / 600" });
+    var charNote = ui.el("span", { class: "comment-meta-note" }, [
+      "يُعرض التعليق بعد المراجعة والموافقة · ",
+      ui.el("bdi", { class: "mono", dir: "ltr", text: "0 / 600" })
+    ]);
     var submitBtn = ui.el("button", { class: "btn btn-primary btn-sm", type: "submit", text: "إرسال التعليق" });
 
     textInput.addEventListener("input", function () {
-      charNote.textContent = "يُعرض التعليق بعد المراجعة والموافقة · " + textInput.value.length + " / 600";
+      var bdi = charNote.querySelector("bdi");
+      if (bdi) bdi.textContent = textInput.value.length + " / 600";
     });
 
     var form = ui.el("form", { class: "comment-form" }, [
@@ -354,7 +377,8 @@
             return;
           }
           textInput.value = "";
-          charNote.textContent = "يُعرض التعليق بعد المراجعة والموافقة · 0 / 600";
+          var bdiReset = charNote.querySelector("bdi");
+          if (bdiReset) bdiReset.textContent = "0 / 600";
           statusNode.className = "comment-status comment-status-ok";
           statusNode.textContent = (r.d && r.d.message) || "تم استلام تعليقك وسيظهر بعد المراجعة.";
           statusNode.hidden = false;

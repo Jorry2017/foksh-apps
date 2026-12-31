@@ -231,50 +231,89 @@
 
 .sidebar-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 4px;
-  padding: 5px;
+  padding: 6px;
   border-radius: var(--radius-lg);
-  background: rgba(5, 7, 11, 0.32);
+  background: rgba(5, 7, 11, 0.34);
   border: 1px solid var(--rim);
 }
 
 .tab-badge {
-  display: inline-block;
-  margin-inline-start: 3px;
-  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
   border-radius: 999px;
   background: var(--fox);
   color: var(--fox-ink);
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  line-height: 1.45;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.tab-badge-muted {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-muted);
+}
+
+[data-theme="light"] .tab-badge-muted {
+  background: rgba(13, 23, 38, 0.08);
 }
 
 [data-theme="light"] .sidebar-tabs {
-  background: rgba(13, 23, 38, 0.06);
+  background: rgba(13, 23, 38, 0.05);
 }
 
 .tab-btn {
-  flex: 1 1 auto;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: var(--radius-pill);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
   font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-size: 0.86rem;
+  text-align: start;
   cursor: pointer;
-  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+}
+
+[data-theme="light"] .tab-btn:hover {
+  background: rgba(13, 23, 38, 0.05);
 }
 
 .tab-btn.is-active {
-  background: linear-gradient(135deg, var(--fox), var(--fox-deep));
-  color: var(--fox-ink);
+  background: rgba(255, 122, 24, 0.16);
+  border-color: var(--rim-accent);
+  color: var(--fox-bright);
+  box-shadow: inset -3px 0 0 var(--fox);
 }
 
 [data-theme="light"] .tab-btn.is-active {
-  color: #fff;
+  background: rgba(217, 95, 8, 0.12);
+  color: var(--fox-deep);
+  box-shadow: inset -3px 0 0 var(--fox);
+}
+
+.tab-btn.is-active .tab-badge-muted {
+  background: rgba(255, 122, 24, 0.24);
+  color: var(--fox-bright);
+}
+
+[data-theme="light"] .tab-btn.is-active .tab-badge-muted {
+  color: var(--fox-deep);
 }
 
 .sidebar-controls {

@@ -1679,6 +1679,65 @@ h3,
   color: var(--ink-muted);
 }
 
+/* ================= CUSTOM REQUEST PAGE ================= */
+.request-main {
+  padding: 40px 0 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 860px;
+}
+
+.request-card {
+  display: grid;
+  gap: 14px;
+  padding: 32px;
+}
+
+.request-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+}
+
+.request-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.request-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.req-field {
+  display: grid;
+  gap: 7px;
+}
+
+.req-field label {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .request-card {
+    padding: 22px;
+  }
+
+  .request-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Lightbox / Toast / 404 */
 .lightbox {
   position: fixed;

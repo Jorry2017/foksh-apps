@@ -67,10 +67,7 @@
         <img class="nav-emblem" src="assets/foksh-emblem.jpg" alt="" width="36" height="36">
         <div>
           <div class="admin-brand-title">لوحة إدارة <bdi class="brand-fraktur gradient-fox" dir="ltr">𝔉𝔒𝔎𝔖ℌ</bdi></div>
-          <div class="admin-status-row">
-            <span class="status-pill" id="syncStatus">جاهز</span>
-            <span class="status-pill status-dirty" id="dirtyBadge" hidden>تعديلات غير منشورة</span>
-          </div>
+          <span class="status-pill status-dirty" id="dirtyBadge" hidden>تعديلات غير منشورة</span>
         </div>
       </div>
 
@@ -90,15 +87,29 @@
     <div class="admin-grid">
       <!-- Right Sidebar: Apps List & Tabs -->
       <aside class="admin-sidebar">
-        <div class="sidebar-tabs" role="tablist">
-          <button class="tab-btn is-active" id="tabAppsBtn" type="button" role="tab" aria-selected="true">التطبيقات</button>
-          <button class="tab-btn" id="tabCommentsBtn" type="button" role="tab" aria-selected="false">
-            التعليقات <span class="tab-badge" id="pendingCommentsBadge" hidden>0</span>
+        <nav class="sidebar-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
+          <button class="tab-btn is-active" id="tabAppsBtn" type="button" role="tab" aria-selected="true">
+            <span>التطبيقات</span>
+            <span class="tab-badge tab-badge-muted" id="appsCountBadge" hidden>0</span>
           </button>
-          <button class="tab-btn" id="tabSecurityBtn" type="button" role="tab" aria-selected="false">الأمان</button>
-          <button class="tab-btn" id="tabSettingsBtn" type="button" role="tab" aria-selected="false">الإعدادات</button>
-          <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">الإصدارات</button>
-        </div>
+          <button class="tab-btn" id="tabRequestsBtn" type="button" role="tab" aria-selected="false">
+            <span>الطلبات</span>
+            <span class="tab-badge" id="newRequestsBadge" hidden>0</span>
+          </button>
+          <button class="tab-btn" id="tabCommentsBtn" type="button" role="tab" aria-selected="false">
+            <span>التعليقات</span>
+            <span class="tab-badge" id="pendingCommentsBadge" hidden>0</span>
+          </button>
+          <button class="tab-btn" id="tabSecurityBtn" type="button" role="tab" aria-selected="false">
+            <span>الأمان</span>
+          </button>
+          <button class="tab-btn" id="tabSettingsBtn" type="button" role="tab" aria-selected="false">
+            <span>الإعدادات</span>
+          </button>
+          <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">
+            <span>الإصدارات</span>
+          </button>
+        </nav>
 
         <div class="sidebar-controls" id="appsSidebarControls">
           <div class="sidebar-search-row">
@@ -280,6 +291,18 @@
             <label class="field-label" for="fWhatsappMsg">رسالة واتساب الجاهزة لهذا التطبيق</label>
             <input class="admin-input" id="fWhatsappMsg" type="text">
           </div>
+        </section>
+
+        <!-- Custom App Requests Panel -->
+        <section class="editor-card" id="requestsPanel" hidden>
+          <div class="editor-head">
+            <div>
+              <h2>طلبات الأنظمة الخاصة</h2>
+              <p class="editor-sub">راجع طلبات الزوار الجديدة مع تفاصيل التواصل ومعلومات الجهاز، وحدّد المكتمل أو احذف غير المرغوب فيه.</p>
+            </div>
+            <button class="btn btn-glass btn-sm" id="reloadRequestsBtn" type="button">تحديث الطلبات</button>
+          </div>
+          <div id="requestsContainer"></div>
         </section>
 
         <!-- Comments Moderation Panel -->

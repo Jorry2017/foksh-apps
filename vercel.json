@@ -4,6 +4,21 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/share/:id",
+      "destination": "/api/share?id=:id"
+    },
+    {
+      "source": "/app.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|TelegramBot|Twitterbot|LinkedInBot|Discordbot|Slackbot|vkShare|Pinterest|SkypeUriPreview).*"
+        }
+      ],
+      "destination": "/api/share"
     }
   ],
   "headers": [

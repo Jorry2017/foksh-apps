@@ -23,6 +23,7 @@
     apps: [],
     catalog: {},
     releases: [],
+    requestsList: [],
     commentsPending: [],
     commentsApproved: [],
     secLogs: [],
@@ -92,9 +93,8 @@
     if (badge) badge.hidden = !state.dirty;
   }
 
-  function setSyncStatus(text) {
-    var node = byId("syncStatus");
-    if (node) node.textContent = text;
+  function setSyncStatus() {
+    // Status pill intentionally removed from header for a cleaner UI.
   }
 
   function formatBytes(n) {
@@ -181,8 +181,133 @@
     showGlobalError("");
     loadState();
     loadReleases();
+    loadRequests();
     loadComments();
     loadSecurity();
+  }
+
+  function loadRequests() {
+    return apiFetch("/api/admin/requests", { method: "GET" }).then(function (res) {
+      if (!res.ok) {
+        state.requestsList = [];
+        updateRequestsBadge();
+        renderRequestsPanel((res.data && res.data.error) || "تعذّر تحميل الطلبات حالياً.");
+        return;
+      }
+      if (res.data && res.data.unavailable) {
+        state.requestsList = [];
+        updateRequestsBadge();
+        renderRequestsPanel("نظام الطلبات غير مفعّل حالياً.");
+        return;
+      }
+      state.requestsList = Array.isArray(res.data.requests) ? res.data.requests : [];
+      updateRequestsBadge();
+      renderRequestsPanel("");
+    });
+  }
+
+  function updateRequestsBadge() {
+    var badge = byId("newRequestsBadge");
+    if (!badge) return;
+    var n = state.requestsList.filter(function (r) { return r.status === "new"; }).length;
+    badge.textContent = String(n);
+    badge.hidden = n <= 0;
+  }
+
+  function updateAppsCountBadge() {
+    var badge = byId("appsCountBadge");
+    if (!badge) return;
+    badge.textContent = String(state.apps.length);
+    badge.hidden = state.apps.length <= 0;
+  }
+
+  function requestAction(action, id) {
+    apiFetch("/api/admin/requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: action, id: id })
+    }).then(function (res) {
+      if (!res.ok) {
+        showToast((res.data && res.data.error) || "تعذّر تنفيذ الإجراء.");
+        return;
+      }
+      var msg = action === "mark_done" ? "تم تعليم الطلب كمكتمل."
+        : (action === "mark_new" ? "تمت إعادة الطلب إلى جديد."
+          : (action === "ban_ip" ? "تم حظر عنوان IP." : "تم حذف الطلب."));
+      showToast(msg);
+      loadRequests();
+      if (action === "ban_ip") loadSecurity();
+    }).catch(function () {
+      showToast("تعذّر الاتصال بالخادم.");
+    });
+  }
+
+  function renderRequestsPanel(errText) {
+    var box = byId("requestsContainer");
+    if (!box) return;
+    clearNode(box);
+    if (errText) {
+      box.appendChild(el("div", { class: "alert-box alert-warn", text: errText }));
+      return;
+    }
+    if (!state.requestsList.length) {
+      box.appendChild(el("p", { class: "editor-sub", text: "لا توجد طلبات جديدة حتى الآن." }));
+      return;
+    }
+
+    var platLabels = { access: "آكسيس", windows: "ويندوز", android: "أندرويد", other: "استشارة / غير محدد" };
+    state.requestsList.forEach(function (req) {
+      var isDone = req.status === "done";
+      var chips = [
+        el("span", { class: isDone ? "sec-pill sec-ok" : "sec-pill sec-warn", text: isDone ? "مكتمل" : "جديد" }),
+        el("span", { class: "sec-meta-chip", text: platLabels[req.platform] || req.platform || "—" }),
+        el("span", { class: "sec-meta-chip mono", dir: "ltr", text: req.contact || "—" })
+      ];
+      if (req.meta) {
+        if (req.meta.ip) chips.push(el("span", { class: "sec-meta-chip mono", dir: "ltr", text: "IP: " + req.meta.ip }));
+        var loc = formatLocation(req.meta);
+        if (loc) chips.push(el("span", { class: "sec-meta-chip", text: loc }));
+        if (req.meta.device) chips.push(el("span", { class: "sec-meta-chip", dir: "ltr", text: req.meta.device }));
+      }
+      if (req.ipBlocked) chips.push(el("span", { class: "sec-meta-chip sec-meta-banned", text: "محظور" }));
+
+      var actions = [];
+      var toggleBtn = el("button", {
+        class: isDone ? "btn btn-glass btn-sm" : "btn btn-primary btn-sm",
+        type: "button",
+        text: isDone ? "إعادة كـ جديد" : "تعليم كمكتمل"
+      });
+      toggleBtn.addEventListener("click", function () {
+        requestAction(isDone ? "mark_new" : "mark_done", req.id);
+      });
+      actions.push(toggleBtn);
+
+      var delBtn = el("button", { class: "btn btn-danger-ghost btn-sm", type: "button", text: "حذف" });
+      delBtn.addEventListener("click", function () {
+        if (window.confirm("هل تريد حذف هذا الطلب؟")) requestAction("delete", req.id);
+      });
+      actions.push(delBtn);
+
+      if (req.meta && req.meta.ip && req.meta.ip !== "unknown" && !req.ipBlocked) {
+        var banBtn = el("button", { class: "btn btn-danger-ghost btn-sm", type: "button", text: "حظر IP" });
+        banBtn.addEventListener("click", function () {
+          if (window.confirm("هل تريد حظر عنوان IP (" + req.meta.ip + ") من التفاعل؟")) {
+            requestAction("ban_ip", req.id);
+          }
+        });
+        actions.push(banBtn);
+      }
+
+      box.appendChild(el("div", { class: "mod-comment-card" }, [
+        el("div", { class: "mod-comment-head" }, [
+          el("strong", { text: (req.title || "طلب جديد") + " — " + (req.name || "") }),
+          el("span", { class: "field-hint mono", dir: "ltr", text: formatDateTime(req.createdAt) })
+        ]),
+        el("div", { class: "mod-meta-row" }, chips),
+        el("p", { class: "mod-comment-text", text: req.details || "" }),
+        el("div", { class: "mod-comment-actions" }, actions)
+      ]));
+    });
   }
 
   function formatDateTime(iso) {
@@ -477,7 +602,7 @@
       state.pendingUploads = {};
       if (state.selectedIndex >= state.apps.length) state.selectedIndex = Math.max(0, state.apps.length - 1);
       setDirty(false);
-      setSyncStatus("متزامن • " + state.apps.length + " تطبيقاً");
+      updateAppsCountBadge();
       showGlobalError("");
       renderAll();
     });
@@ -539,6 +664,7 @@
   function switchTab(tab) {
     state.activeTab = tab;
     var isApps = tab === "apps";
+    var isReq = tab === "requests";
     var isComments = tab === "comments";
     var isSec = tab === "security";
     var isSettings = tab === "settings";
@@ -546,6 +672,8 @@
 
     byId("tabAppsBtn").classList.toggle("is-active", isApps);
     byId("tabAppsBtn").setAttribute("aria-selected", String(isApps));
+    byId("tabRequestsBtn").classList.toggle("is-active", isReq);
+    byId("tabRequestsBtn").setAttribute("aria-selected", String(isReq));
     byId("tabCommentsBtn").classList.toggle("is-active", isComments);
     byId("tabCommentsBtn").setAttribute("aria-selected", String(isComments));
     byId("tabSecurityBtn").classList.toggle("is-active", isSec);
@@ -556,7 +684,9 @@
     byId("tabReleasesBtn").setAttribute("aria-selected", String(isRel));
 
     byId("appsSidebarControls").hidden = !isApps;
+    byId("appsList").hidden = !isApps;
     byId("appEditorPanel").hidden = !isApps || !getSelectedApp();
+    byId("requestsPanel").hidden = !isReq;
     byId("commentsPanel").hidden = !isComments;
     byId("securityPanel").hidden = !isSec;
     byId("settingsPanel").hidden = !isSettings;
@@ -1015,6 +1145,7 @@
       state.catalog[newId] = [];
       state.selectedIndex = 0;
       setDirty(true);
+      updateAppsCountBadge();
       switchTab("apps");
       renderAppsList();
       renderAppEditor();
@@ -1038,6 +1169,7 @@
       state.catalog[newId] = [];
       state.selectedIndex += 1;
       setDirty(true);
+      updateAppsCountBadge();
       renderAppsList();
       renderAppEditor();
       showToast("تم نسخ البطاقة — عدّل المعرّف والملفات.");
@@ -1052,6 +1184,7 @@
       state.apps.splice(state.selectedIndex, 1);
       state.selectedIndex = Math.max(0, state.selectedIndex - 1);
       setDirty(true);
+      updateAppsCountBadge();
       renderAppsList();
       renderAppEditor();
     });
@@ -1217,6 +1350,7 @@
     });
 
     byId("reloadReleasesBtn").addEventListener("click", loadReleases);
+    byId("reloadRequestsBtn").addEventListener("click", loadRequests);
     byId("reloadCommentsBtn").addEventListener("click", loadComments);
     byId("reloadSecurityBtn").addEventListener("click", loadSecurity);
     byId("clearSecLogsBtn").addEventListener("click", function () {
@@ -1232,6 +1366,7 @@
     });
 
     byId("tabAppsBtn").addEventListener("click", function () { switchTab("apps"); });
+    byId("tabRequestsBtn").addEventListener("click", function () { switchTab("requests"); loadRequests(); });
     byId("tabCommentsBtn").addEventListener("click", function () { switchTab("comments"); loadComments(); });
     byId("tabSecurityBtn").addEventListener("click", function () { switchTab("security"); loadSecurity(); });
     byId("tabSettingsBtn").addEventListener("click", function () { switchTab("settings"); });
