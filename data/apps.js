@@ -653,7 +653,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "تطبيق آكسيس",
-    "title": "مُرسل البريد الإلكتروني (Gmail Sender)",
+    "title": "مُرسل البريد الإلكتروني",
     "summary": "نموذج إرسال رسائل Gmail من داخل آكسيس مع المرفقات، نسخ Cc/Bcc، وفاصل زمني بين الرسائل.",
     "cover": "assets/apps/email-sender.png",
     "downloads": [
