@@ -33,6 +33,13 @@ export async function POST(request) {
     return jsonResponse({ error: "طلب مرفوض (مصدر غير موثوق)." }, 403);
   }
   if (!isAuthConfigured()) {
+    console.error("Admin auth not configured", {
+      hasSessionSecret: typeof process.env.ADMIN_SESSION_SECRET === "string" && process.env.ADMIN_SESSION_SECRET.length >= 32,
+      sessionSecretLen: typeof process.env.ADMIN_SESSION_SECRET === "string" ? process.env.ADMIN_SESSION_SECRET.length : 0,
+      hasPasswordHash: Boolean(process.env.ADMIN_PASSWORD_HASH),
+      hasGithubToken: Boolean(process.env.GITHUB_TOKEN),
+      vercelEnv: process.env.VERCEL_ENV || "unknown"
+    });
     return jsonResponse({ error: "الخدمة غير متاحة مؤقتاً." }, 503);
   }
   const ctype = (request.headers.get("content-type") || "").toLowerCase();
