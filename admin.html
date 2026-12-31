@@ -95,6 +95,7 @@
           <button class="tab-btn" id="tabCommentsBtn" type="button" role="tab" aria-selected="false">
             التعليقات <span class="tab-badge" id="pendingCommentsBadge" hidden>0</span>
           </button>
+          <button class="tab-btn" id="tabSecurityBtn" type="button" role="tab" aria-selected="false">الأمان</button>
           <button class="tab-btn" id="tabSettingsBtn" type="button" role="tab" aria-selected="false">الإعدادات</button>
           <button class="tab-btn" id="tabReleasesBtn" type="button" role="tab" aria-selected="false">الإصدارات</button>
         </div>
@@ -291,6 +292,21 @@
             <button class="btn btn-glass btn-sm" id="reloadCommentsBtn" type="button">تحديث التعليقات</button>
           </div>
           <div id="commentsContainer"></div>
+        </section>
+
+        <!-- Security Audit & Blocked IPs Panel -->
+        <section class="editor-card" id="securityPanel" hidden>
+          <div class="editor-head">
+            <div>
+              <h2>سجل الأمان ومحاولات الدخول</h2>
+              <p class="editor-sub">آخر 200 محاولة دخول للوحة التحكم وقائمة عناوين IP المحظورة من التفاعل.</p>
+            </div>
+            <div class="editor-head-actions">
+              <button class="btn btn-glass btn-sm" id="reloadSecurityBtn" type="button">تحديث السجل</button>
+              <button class="btn btn-danger-ghost btn-sm" id="clearSecLogsBtn" type="button">مسح السجل</button>
+            </div>
+          </div>
+          <div id="securityContainer"></div>
         </section>
 
         <!-- Site Settings Panel -->

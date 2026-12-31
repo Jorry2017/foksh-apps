@@ -25,6 +25,8 @@
     releases: [],
     commentsPending: [],
     commentsApproved: [],
+    secLogs: [],
+    secBlocked: [],
     pendingUploads: {}, // appId -> { appId, dataUrl, fileName, size }
     selectedIndex: 0,
     activeTab: "apps",
@@ -180,6 +182,154 @@
     loadState();
     loadReleases();
     loadComments();
+    loadSecurity();
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return "—";
+    try {
+      var d = new Date(iso);
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    } catch (e) {
+      return String(iso).slice(0, 16).replace("T", " ");
+    }
+  }
+
+  function formatLocation(meta) {
+    if (!meta) return "";
+    var parts = [];
+    if (meta.country) parts.push(meta.country);
+    if (meta.city) parts.push(meta.city);
+    else if (meta.region) parts.push(meta.region);
+    return parts.join(" · ");
+  }
+
+  function loadSecurity() {
+    return apiFetch("/api/admin/security", { method: "GET" }).then(function (res) {
+      if (!res.ok) {
+        state.secLogs = [];
+        state.secBlocked = [];
+        renderSecurityPanel((res.data && res.data.error) || "تعذّر تحميل سجل الأمان حالياً.");
+        return;
+      }
+      if (res.data && res.data.unavailable) {
+        state.secLogs = [];
+        state.secBlocked = [];
+        renderSecurityPanel("سجل الأمان غير مفعّل حالياً.");
+        return;
+      }
+      state.secLogs = Array.isArray(res.data.logs) ? res.data.logs : [];
+      state.secBlocked = Array.isArray(res.data.blocked) ? res.data.blocked : [];
+      renderSecurityPanel("");
+    });
+  }
+
+  function securityAction(payload, okMsg) {
+    apiFetch("/api/admin/security", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) {
+        showToast((res.data && res.data.error) || "تعذّر تنفيذ الإجراء.");
+        return;
+      }
+      showToast(okMsg);
+      loadSecurity();
+      loadComments();
+    }).catch(function () {
+      showToast("تعذّر الاتصال بالخادم.");
+    });
+  }
+
+  function renderSecurityPanel(errText) {
+    var box = byId("securityContainer");
+    if (!box) return;
+    clearNode(box);
+    if (errText) {
+      box.appendChild(el("div", { class: "alert-box alert-warn", text: errText }));
+      return;
+    }
+
+    var statusLabels = {
+      success: { text: "دخول ناجح", cls: "sec-pill sec-ok" },
+      failed: { text: "كلمة مرور خاطئة", cls: "sec-pill sec-bad" },
+      rate_limited: { text: "محظور مؤقتاً", cls: "sec-pill sec-warn" }
+    };
+
+    var logsBlock = el("div", { class: "release-block" }, [
+      el("div", { class: "release-head" }, [
+        el("h3", { class: "mod-group-title", text: "محاولات الدخول (" + state.secLogs.length + " / 200)" })
+      ])
+    ]);
+
+    if (!state.secLogs.length) {
+      logsBlock.appendChild(el("p", { class: "editor-sub", text: "لا توجد محاولات مسجّلة بعد." }));
+    } else {
+      var rows = state.secLogs.map(function (entry) {
+        var st = statusLabels[entry.status] || { text: entry.status || "—", cls: "sec-pill" };
+        var loc = formatLocation(entry) || "—";
+        return el("tr", {}, [
+          el("td", {}, [el("span", { class: st.cls, text: st.text })]),
+          el("td", { class: "mono", dir: "ltr", text: entry.ip || "—" }),
+          el("td", { text: loc }),
+          el("td", { dir: "ltr", text: entry.device || "—" }),
+          el("td", { class: "mono", dir: "ltr", text: formatDateTime(entry.at) })
+        ]);
+      });
+      logsBlock.appendChild(el("div", { class: "sec-table-wrap" }, [
+        el("table", { class: "release-assets-table" }, [
+          el("thead", {}, [el("tr", {}, [
+            el("th", { text: "الحالة" }),
+            el("th", { text: "IP" }),
+            el("th", { text: "الموقع" }),
+            el("th", { text: "الجهاز" }),
+            el("th", { text: "الوقت" })
+          ])]),
+          el("tbody", {}, rows)
+        ])
+      ]));
+    }
+
+    var blockedBlock = el("div", { class: "release-block" }, [
+      el("div", { class: "release-head" }, [
+        el("h3", { class: "mod-group-title", text: "عناوين IP المحظورة من التفاعل (" + state.secBlocked.length + ")" })
+      ])
+    ]);
+
+    if (!state.secBlocked.length) {
+      blockedBlock.appendChild(el("p", { class: "editor-sub", text: "لا توجد عناوين محظورة حالياً." }));
+    } else {
+      var bRows = state.secBlocked.map(function (b) {
+        var unbanBtn = el("button", { class: "btn btn-glass btn-sm", type: "button", text: "فك الحظر" });
+        unbanBtn.addEventListener("click", function () {
+          securityAction({ action: "unblock", id: b.id }, "تم فك الحظر بنجاح.");
+        });
+        return el("tr", {}, [
+          el("td", { class: "mono", dir: "ltr", text: b.ip || "—" }),
+          el("td", { text: formatLocation(b) || "—" }),
+          el("td", { text: b.reason || "—" }),
+          el("td", { class: "mono", dir: "ltr", text: formatDateTime(b.blockedAt) }),
+          el("td", {}, [unbanBtn])
+        ]);
+      });
+      blockedBlock.appendChild(el("div", { class: "sec-table-wrap" }, [
+        el("table", { class: "release-assets-table" }, [
+          el("thead", {}, [el("tr", {}, [
+            el("th", { text: "IP" }),
+            el("th", { text: "الموقع" }),
+            el("th", { text: "السبب" }),
+            el("th", { text: "تاريخ الحظر" }),
+            el("th", { text: "إجراء" })
+          ])]),
+          el("tbody", {}, bRows)
+        ])
+      ]));
+    }
+
+    box.appendChild(logsBlock);
+    box.appendChild(blockedBlock);
   }
 
   function loadComments() {
@@ -222,8 +372,12 @@
         showToast((res.data && res.data.error) || "تعذّر تنفيذ الإجراء.");
         return;
       }
-      showToast(action === "approve" ? "تمت الموافقة ونشر التعليق." : "تم حذف التعليق.");
+      showToast(
+        action === "approve" ? "تمت الموافقة ونشر التعليق."
+          : (action === "ban_ip" ? "تم حظر عنوان IP من التعليق والتقييم." : "تم حذف التعليق.")
+      );
       loadComments();
+      if (action === "ban_ip") loadSecurity();
     }).catch(function () {
       showToast("تعذّر الاتصال بالخادم.");
     });
@@ -264,11 +418,33 @@
         });
         actions.push(delBtn);
 
+        var metaRow = null;
+        if (c.meta && typeof c.meta === "object") {
+          var chips = [];
+          if (c.meta.ip) chips.push(el("span", { class: "sec-meta-chip mono", dir: "ltr", text: "IP: " + c.meta.ip }));
+          var loc = formatLocation(c.meta);
+          if (loc) chips.push(el("span", { class: "sec-meta-chip", text: loc }));
+          if (c.meta.device) chips.push(el("span", { class: "sec-meta-chip", dir: "ltr", text: c.meta.device }));
+          if (c.ipBlocked) chips.push(el("span", { class: "sec-meta-chip sec-meta-banned", text: "محظور" }));
+          if (chips.length) metaRow = el("div", { class: "mod-meta-row" }, chips);
+
+          if (c.meta.ip && c.meta.ip !== "unknown" && !c.ipBlocked) {
+            var banBtn = el("button", { class: "btn btn-danger-ghost btn-sm", type: "button", text: "حظر IP" });
+            banBtn.addEventListener("click", function () {
+              if (window.confirm("هل تريد حظر عنوان IP (" + c.meta.ip + ") من التعليق والتقييم؟")) {
+                moderateComment("ban_ip", c.id);
+              }
+            });
+            actions.push(banBtn);
+          }
+        }
+
         group.appendChild(el("div", { class: "mod-comment-card" }, [
           el("div", { class: "mod-comment-head" }, [
             el("span", { text: (c.name || "زائر") + " · " + appTitleById(c.appId) }),
-            el("span", { class: "field-hint mono", dir: "ltr", text: String(c.createdAt || "").slice(0, 10) })
+            el("span", { class: "field-hint mono", dir: "ltr", text: formatDateTime(c.createdAt) })
           ]),
+          metaRow,
           el("p", { class: "mod-comment-text", text: c.text || "" }),
           el("div", { class: "mod-comment-actions" }, actions)
         ]));
@@ -364,6 +540,7 @@
     state.activeTab = tab;
     var isApps = tab === "apps";
     var isComments = tab === "comments";
+    var isSec = tab === "security";
     var isSettings = tab === "settings";
     var isRel = tab === "releases";
 
@@ -371,6 +548,8 @@
     byId("tabAppsBtn").setAttribute("aria-selected", String(isApps));
     byId("tabCommentsBtn").classList.toggle("is-active", isComments);
     byId("tabCommentsBtn").setAttribute("aria-selected", String(isComments));
+    byId("tabSecurityBtn").classList.toggle("is-active", isSec);
+    byId("tabSecurityBtn").setAttribute("aria-selected", String(isSec));
     byId("tabSettingsBtn").classList.toggle("is-active", isSettings);
     byId("tabSettingsBtn").setAttribute("aria-selected", String(isSettings));
     byId("tabReleasesBtn").classList.toggle("is-active", isRel);
@@ -379,6 +558,7 @@
     byId("appsSidebarControls").hidden = !isApps;
     byId("appEditorPanel").hidden = !isApps || !getSelectedApp();
     byId("commentsPanel").hidden = !isComments;
+    byId("securityPanel").hidden = !isSec;
     byId("settingsPanel").hidden = !isSettings;
     byId("releasesPanel").hidden = !isRel;
   }
@@ -1038,6 +1218,12 @@
 
     byId("reloadReleasesBtn").addEventListener("click", loadReleases);
     byId("reloadCommentsBtn").addEventListener("click", loadComments);
+    byId("reloadSecurityBtn").addEventListener("click", loadSecurity);
+    byId("clearSecLogsBtn").addEventListener("click", function () {
+      if (window.confirm("هل تريد مسح سجل محاولات الدخول بالكامل؟")) {
+        securityAction({ action: "clear_logs" }, "تم مسح سجل محاولات الدخول.");
+      }
+    });
     byId("saveAllBtn").addEventListener("click", openSaveModal);
     byId("cancelSaveBtn").addEventListener("click", function () { byId("saveModal").hidden = true; });
     byId("confirmSaveBtn").addEventListener("click", executeSave);
@@ -1047,6 +1233,7 @@
 
     byId("tabAppsBtn").addEventListener("click", function () { switchTab("apps"); });
     byId("tabCommentsBtn").addEventListener("click", function () { switchTab("comments"); loadComments(); });
+    byId("tabSecurityBtn").addEventListener("click", function () { switchTab("security"); loadSecurity(); });
     byId("tabSettingsBtn").addEventListener("click", function () { switchTab("settings"); });
     byId("tabReleasesBtn").addEventListener("click", function () { switchTab("releases"); });
 

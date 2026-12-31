@@ -1,6 +1,7 @@
 // Protected admin comments moderation endpoint (pending -> approve / delete).
 import { getSession, jsonResponse, requireAuthAndCsrf } from "../_auth.js";
 import { isRedisConfigured, redisCmd, redisPipeline } from "../_redis.js";
+import { blockIp, hashIp, listBlockedIps } from "../_security.js";
 
 const COMMENT_ID_RE = /^[a-f0-9]{16}$/;
 const MAX_ADMIN_LIST = 150;
@@ -29,14 +30,20 @@ export async function GET(request) {
       ["LRANGE", "foksh:cm:all:approved", "0", String(MAX_ADMIN_LIST - 1)]
     ]);
 
-    const [pending, approved] = await Promise.all([
+    const [pending, approved, blocked] = await Promise.all([
       fetchCommentsByIds(pendingIds),
-      fetchCommentsByIds(approvedIds)
+      fetchCommentsByIds(approvedIds),
+      listBlockedIps()
     ]);
+    const blockedSet = new Set(blocked.map((b) => b.id));
+    const enrich = (c) => ({
+      ...c,
+      ipBlocked: Boolean(c.meta && c.meta.ip && blockedSet.has(hashIp(c.meta.ip)))
+    });
 
     return jsonResponse({
-      pending,
-      approved,
+      pending: pending.map(enrich),
+      approved: approved.map(enrich),
       counts: { pending: pending.length, approved: approved.length }
     });
   } catch (err) {
@@ -96,6 +103,18 @@ export async function POST(request) {
         ["LTRIM", "foksh:cm:all:approved", "0", "299"]
       ]);
       return jsonResponse({ ok: true, comment: obj });
+    }
+
+    if (action === "ban_ip") {
+      if (!obj.meta || !obj.meta.ip || obj.meta.ip === "unknown") {
+        return jsonResponse({ error: "لا يتوفر عنوان IP لهذا التعليق." }, 400);
+      }
+      const record = await blockIp(obj.meta.ip, {
+        country: obj.meta.country,
+        city: obj.meta.city,
+        reason: `تعليق على ${obj.appId}`
+      });
+      return jsonResponse({ ok: true, blocked: record });
     }
 
     if (action === "delete") {

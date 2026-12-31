@@ -3,6 +3,7 @@
 import crypto from "node:crypto";
 import { CATALOG } from "./_catalog.js";
 import { hmacId, isRedisConfigured, redisCmd, redisPipeline } from "./_redis.js";
+import { getRequestMeta, isIpBlocked } from "./_security.js";
 
 const MAX_NAME = 40;
 const MAX_TEXT = 600;
@@ -66,10 +67,6 @@ function getOrCreateVoterId(request) {
   const secure = isSecure(request) ? "; Secure" : "";
   const setCookie = `foksh_vid=${vid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000${secure}`;
   return { vid, setCookie };
-}
-
-function clientIp(request) {
-  return (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
 }
 
 function cleanText(val, maxLen) {
@@ -179,7 +176,12 @@ export async function POST(request) {
   }
 
   const action = String(body?.action || "");
-  const ipHash = hmacId(clientIp(request), "rl");
+  const meta = getRequestMeta(request);
+  const ipHash = hmacId(meta.ip, "rl");
+
+  if (await isIpBlocked(meta.ip)) {
+    return json({ error: "تم تقييد التفاعل من هذا العنوان." }, 403);
+  }
 
   if (action === "vote") {
     const requestedVote = body?.vote === "like" || body?.vote === "dislike" ? body.vote : "";
@@ -271,7 +273,15 @@ export async function POST(request) {
         name,
         text,
         status: "pending",
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        // Stored strictly for /api/admin/comments; never exposed by public GET /api/feedback
+        meta: {
+          ip: meta.ip,
+          country: meta.country,
+          region: meta.region,
+          city: meta.city,
+          device: meta.device
+        }
       };
 
       await redisPipeline([

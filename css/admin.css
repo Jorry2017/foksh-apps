@@ -230,11 +230,11 @@
 }
 
 .sidebar-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
-  padding: 4px;
-  border-radius: var(--radius-pill);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-lg);
   background: rgba(5, 7, 11, 0.32);
   border: 1px solid var(--rim);
 }
@@ -256,7 +256,8 @@
 }
 
 .tab-btn {
-  padding: 7px 8px;
+  flex: 1 1 auto;
+  padding: 7px 10px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -264,6 +265,7 @@
   font-family: var(--font-display);
   font-size: 0.74rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .tab-btn.is-active {
@@ -628,6 +630,79 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.mod-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sec-meta-chip {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rim);
+  background: rgba(5, 7, 11, 0.28);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+
+[data-theme="light"] .sec-meta-chip {
+  background: rgba(13, 23, 38, 0.05);
+}
+
+.sec-meta-banned {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+[data-theme="light"] .sec-meta-banned {
+  color: #b91c1c;
+}
+
+.sec-table-wrap {
+  overflow-x: auto;
+}
+
+.sec-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  border: 1px solid var(--rim);
+  white-space: nowrap;
+}
+
+.sec-ok {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+[data-theme="light"] .sec-ok {
+  color: #047857;
+}
+
+.sec-bad {
+  border-color: rgba(248, 113, 113, 0.48);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+[data-theme="light"] .sec-bad {
+  color: #b91c1c;
+}
+
+.sec-warn {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+[data-theme="light"] .sec-warn {
+  color: #92400e;
 }
 
 /* Modal */

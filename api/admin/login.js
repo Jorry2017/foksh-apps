@@ -12,6 +12,7 @@ import {
   verifyPassword,
   verifySameOrigin
 } from "../_auth.js";
+import { logLoginAttempt } from "../_security.js";
 
 export async function GET(request) {
   if (!isAuthConfigured()) {
@@ -47,6 +48,7 @@ export async function POST(request) {
     return jsonResponse({ error: "صيغة الطلب غير مدعومة." }, 415);
   }
   if (await isRateLimited(request)) {
+    await logLoginAttempt("rate_limited", request);
     return jsonResponse({ error: "تم تجاوز عدد المحاولات المسموح. انتظر 15 دقيقة وحاول مجدداً." }, 429);
   }
 
@@ -61,11 +63,13 @@ export async function POST(request) {
   const ok = verifyPassword(password);
   if (!ok) {
     await recordLoginFailure(request);
+    await logLoginAttempt("failed", request);
     await authDelay(750);
     return jsonResponse({ error: "كلمة المرور غير صحيحة." }, 401);
   }
 
   await clearLoginFailures(request);
+  await logLoginAttempt("success", request);
   const { cookie, csrf, exp } = createSessionCookie(request);
   return jsonResponse(
     {
