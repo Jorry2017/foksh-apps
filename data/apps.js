@@ -541,7 +541,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "آكسيس + تطبيق الربط للجوال",
-    "title": "نظام الرسائل القصيرة (SMS Foksh)",
+    "title": "نظام الرسائل القصيرة SMS",
     "summary": "نظام إرسال رسائل SMS من داخل آكسيس مع متابعة حالة الإرسال وتطبيق FokshSMS V.2.0.apk للربط مع الجوال.",
     "cover": "assets/apps/foksh-sms.png",
     "downloads": [
