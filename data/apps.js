@@ -172,7 +172,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "access-setup-builder",
-    "span": "span-12",
+    "span": "span-7",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
@@ -222,7 +222,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "periodic-table",
-    "span": "span-12",
+    "span": "span-5",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
