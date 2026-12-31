@@ -441,7 +441,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "v1.5",
     "license": "أداة مساعدة لآكسيس",
-    "title": "مُحزِّم آكسيس الذكي (Cross Arch Packager 1.5)",
+    "title": "مُحزِّم آكسيس الذكي",
     "summary": "أداة تنفيذية لتغليف قواعد بيانات آكسيس وإنشاء اختصارات سطح المكتب مع اختيار الأيقونة ومسار الإخراج.",
     "cover": "assets/apps/cross-arch-packager.png",
     "downloads": [
