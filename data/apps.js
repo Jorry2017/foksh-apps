@@ -385,7 +385,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "trust-center-update",
-    "span": "span-7",
+    "span": "span-12",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
@@ -593,7 +593,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "converter",
-    "span": "span-6",
+    "span": "span-7",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
@@ -647,7 +647,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "email-sender",
-    "span": "span-6",
+    "span": "span-12",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
