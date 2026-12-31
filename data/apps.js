@@ -958,7 +958,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "لعبة آكسيس",
-    "title": "لعبة أربعة في صف - Connect 4 الشهيرة",
+    "title": "لعبة أربعة في صف - Connect 4",
     "summary": "لعبة Connect 4 ممتعة داخل آكسيس للاعبَين مع لوحة نقاط، مؤثرات صوتية، وواجهة سحابية مشرقة.",
     "cover": "assets/apps/connect-4.png",
     "downloads": [
