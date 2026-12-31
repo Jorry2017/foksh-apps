@@ -187,7 +187,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "تطبيق آكسيس",
-    "title": "منشئ شريط الريبون (Ribbon Builder Pro)",
+    "title": "منشئ شريط الريبون",
     "summary": "أداة احترافية لإنشاء وتعديل أشرطة الريبون المخصصة داخل آكسيس مع إدارة المشاريع المحفوظة.",
     "cover": "assets/apps/ribbon-builder.png",
     "downloads": [
