@@ -222,7 +222,7 @@ window.FOKSH_APPS = [
   },
   {
     "id": "periodic-table",
-    "span": "span-5",
+    "span": "span-7",
     "platform": "access",
     "status": "متاح الآن",
     "statusType": "ready",
