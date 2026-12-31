@@ -291,7 +291,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "تطبيق آكسيس",
-    "title": "مدير التوثيق والأمان (Trust Center Manager)",
+    "title": "مدير التوثيق والأمان",
     "summary": "أداة لضبط إعدادات الموثوقية والمواقع الموثوقة ورسائل التأكيد داخل آكسيس، مع إنشاء مشغّل تلقائي للعميل.",
     "cover": "assets/apps/trust-center-update.png",
     "downloads": [
