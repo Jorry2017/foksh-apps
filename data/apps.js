@@ -804,7 +804,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "تطبيق آكسيس",
-    "title": "سلحفاة فوكش للرسم البرمجي (Foksh Turtle)",
+    "title": "سلحفاة فوكش للرسم البرمجي",
     "summary": "بيئة تعليمية ممتعة داخل آكسيس للرسم الهندسي بأوامر عربية مباشرة مثل «كرر 12 (مربع 60 يمين 30)».",
     "cover": "assets/apps/foksh-turtle.png",
     "downloads": [
