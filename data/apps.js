@@ -1012,7 +1012,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "لعبة آكسيس",
-    "title": "لعبة النباتات ضد الثعبان (Plants VS Snake)",
+    "title": "لعبة النباتات ضد الثعبان المتطورة",
     "summary": "لعبة مسلية داخل آكسيس تجمع بين فكرة النباتات الكلاسيكية والتحدي السريع بأسلوب مبتكر.",
     "cover": "assets/apps/plants-vs-snake.png",
     "downloads": [
