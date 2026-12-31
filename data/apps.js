@@ -904,7 +904,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "لعبة آكسيس",
-    "title": "لعبة أونو (Uno Game)",
+    "title": "لعبة أونو الشهيرة",
     "summary": "لعبة أونو كاملة داخل آكسيس مع أوراق مخصصة، اختيار الألوان لورقة الجوكر، ومستويات ذكاء للكمبيوتر.",
     "cover": "assets/apps/uno-game.png",
     "downloads": [
