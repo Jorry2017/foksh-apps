@@ -6,8 +6,20 @@
       "destination": "/admin.html"
     },
     {
+      "source": "/api/requests",
+      "destination": "/api/feedback?resource=requests"
+    },
+    {
+      "source": "/api/admin/requests",
+      "destination": "/api/admin/comments?resource=requests"
+    },
+    {
+      "source": "/api/admin/logout",
+      "destination": "/api/admin/login?action=logout"
+    },
+    {
       "source": "/share/:id",
-      "destination": "/api/share?id=:id"
+      "destination": "/api/share?id=:id&from=share"
     },
     {
       "source": "/app.html",
