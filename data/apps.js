@@ -391,7 +391,7 @@ window.FOKSH_APPS = [
     "statusType": "ready",
     "version": "2026",
     "license": "ملف .accdb",
-    "title": "منظومة الحصانة التلقائية (Tbl Protector)",
+    "title": "منظومة الحصانة التلقائية للجداول",
     "summary": "مولّد ذكي لاستدعاءات حماية وفك حماية الجداول والاستعلامات داخل آكسيس مع إنشاء كود VBA جاهز.",
     "cover": "assets/apps/tbl-protector.png",
     "downloads": [
